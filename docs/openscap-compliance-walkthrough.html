@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenSCAP &amp; STIG Compliance Walkthrough</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;700;900&family=Red+Hat+Text:wght@300;400;700&family=Red+Hat+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#FFFFFF; --surface:#F5F5F5; --border:#D2D2D2; --muted:#6A6E73; --text:#151515; --red:#EE0000; --amber:#C9190B; --blue:#0066CC; --green:#3E8635; --dark:#151515; }
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);color:var(--text);font-family:'Red Hat Display',sans-serif;}
+.container{max-width:860px;margin:0 auto;padding:40px 50px;}
+h1{font-size:2.2rem;font-weight:900;margin-bottom:0.3rem;color:var(--dark);}
+.subtitle{font-size:1rem;font-weight:300;color:var(--muted);font-family:'Red Hat Text',sans-serif;margin-bottom:2.5rem;}
+.red{color:var(--red);}
+h2{font-size:1.2rem;font-weight:700;color:var(--dark);margin:2.5rem 0 0.8rem;border-bottom:1px solid var(--border);padding-bottom:0.4rem;}
+h3{font-size:1rem;font-weight:700;color:var(--blue);margin:1.2rem 0 0.4rem;}
+ul,ol{padding:0 0 0 1.2rem;}
+ul{list-style:none;}
+ol{list-style:decimal;font-family:'Red Hat Text',sans-serif;font-size:0.95rem;}
+ol li{line-height:1.7;padding:0.25rem 0;}
+ul li{font-family:'Red Hat Text',sans-serif;font-size:0.95rem;font-weight:400;line-height:1.7;padding:0.25rem 0 0.25rem 0;position:relative;}
+ul li::before{content:"▸";position:absolute;left:-1.2rem;color:var(--red);font-weight:700;}
+p{font-family:'Red Hat Text',sans-serif;font-size:0.95rem;line-height:1.7;margin-bottom:0.8rem;}
+a{color:var(--blue);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin-top:1.2rem;}
+.card h2{margin-top:0;border:none;padding:0;}
+.tag{display:inline-block;font-family:'Red Hat Text',sans-serif;font-size:0.8rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:4px;margin-right:0.4rem;}
+.tag-red{background:var(--red);color:#fff;}
+.tag-amber{background:#F0AB00;color:#000;}
+.tag-blue{background:var(--blue);color:#fff;}
+.tag-green{background:var(--green);color:#fff;}
+pre{background:#1C1C1C;border:1px solid var(--border);border-radius:6px;padding:1rem 1.2rem;font-family:'Red Hat Mono',monospace;font-size:0.85rem;color:#3FB950;overflow-x:auto;margin:0.8rem 0;line-height:1.6;}
+code{font-family:'Red Hat Mono',monospace;font-size:0.85rem;background:#F0F0F0;padding:0.15rem 0.4rem;border-radius:3px;color:#C9190B;}
+.warn{background:#FDF7E7;border-left:4px solid #F0AB00;border-radius:0 6px 6px 0;padding:1rem 1.2rem;margin:1.2rem 0;font-family:'Red Hat Text',sans-serif;font-size:0.95rem;color:#795600;}
+.warn strong{color:var(--dark);}
+.warn a{color:#795600;}
+.safe{background:#F0FAF0;border-left:4px solid var(--green);border-radius:0 6px 6px 0;padding:1rem 1.2rem;margin:1.2rem 0;font-family:'Red Hat Text',sans-serif;font-size:0.95rem;color:#1E4F18;}
+.safe strong{color:var(--dark);}
+table{width:100%;border-collapse:collapse;margin:0.8rem 0;font-family:'Red Hat Text',sans-serif;font-size:0.9rem;}
+td,th{text-align:left;padding:0.4rem 0.6rem;border-bottom:1px solid var(--border);}
+th{color:var(--muted);font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.03em;}
+.note{font-family:'Red Hat Text',sans-serif;font-size:0.85rem;color:var(--muted);margin-top:2rem;font-style:italic;}
+.checklist{list-style:none;padding:0;}
+.checklist li{font-family:'Red Hat Text',sans-serif;font-size:0.95rem;line-height:1.7;padding:0.2rem 0 0.2rem 1.8rem;position:relative;}
+.checklist li::before{content:"☐";position:absolute;left:0;color:var(--blue);font-size:1.1rem;}
+.toc{margin:1.5rem 0 0;padding:1.2rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;}
+.toc h2{margin:0 0 0.6rem;border:none;padding:0;font-size:1rem;}
+.toc ol{list-style:decimal;padding:0 0 0 1.4rem;columns:2;column-gap:2rem;}
+.toc ol li{font-family:'Red Hat Text',sans-serif;font-size:0.88rem;line-height:1.9;padding:0;}
+.toc a{text-decoration:none;color:var(--text);}
+.toc a:hover{color:var(--blue);}
+@media print { .toc{page-break-after:always;} }
+@media print {
+  @page { size: letter; margin: 30px 0 40px 0;
+    @bottom-center { content: "Red Hat RHEL Migration Guides"; font-family: 'Red Hat Text', sans-serif; font-size: 0.735rem; color: #6A6E73; }
+  }
+  @page :first { margin-top: 0; }
+  .card, .warn, .safe { break-inside: avoid; page-break-inside: avoid; }
+  table { break-inside: avoid; page-break-inside: avoid; }
+  h2 { break-after: avoid; page-break-after: avoid; }
+  pre { break-inside: avoid; page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>OpenSCAP &amp; STIG <span class="red">Compliance</span></h1>
+<p class="subtitle">Security Content Automation · Scanning, Remediation &amp; Satellite Integration</p>
+
+<div class="card">
+  <h2><span class="tag tag-blue">OVERVIEW</span> What This Is</h2>
+  <p>This walkthrough covers how to scan RHEL systems for compliance with security baselines (DISA STIG, CIS Benchmarks, PCI-DSS) using OpenSCAP — the tools that ship with every RHEL subscription. It covers running scans, reading reports, automating remediation, and managing compliance at scale through Red Hat Satellite.</p>
+  <p>OpenSCAP is not a third-party add-on. It's built into RHEL, maintained by Red Hat, and the SCAP content (the rules) ships as an RPM you update with <code>dnf</code>.</p>
+</div>
+
+<h2>1. The Ecosystem</h2>
+
+<p>There are three pieces to understand:</p>
+
+<table>
+  <tr><th>Component</th><th>What It Is</th><th>Package</th></tr>
+  <tr><td><strong>oscap</strong></td><td>Command-line scanner. Evaluates systems against SCAP content and generates reports.</td><td><code>openscap-scanner</code></td></tr>
+  <tr><td><strong>SCAP Security Guide</strong></td><td>The rules. Hundreds of checks organized into profiles (STIG, CIS, PCI-DSS, etc.). Updated every RHEL minor release.</td><td><code>scap-security-guide</code></td></tr>
+  <tr><td><strong>SCAP Workbench</strong></td><td>GUI tool for browsing profiles, customizing rules (tailoring), and running scans from a desktop.</td><td><code>scap-workbench</code></td></tr>
+</table>
+
+<h3>Install Everything</h3>
+<pre>sudo dnf install -y openscap-scanner scap-security-guide</pre>
+<p>That's it. No subscriptions to activate, no external repos. The content lives at <code>/usr/share/xml/scap/ssg/content/</code>.</p>
+
+<h2>2. Available Profiles on RHEL 9</h2>
+
+<p>List all available profiles:</p>
+<pre>oscap info /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml</pre>
+
+<table>
+  <tr><th>Profile</th><th>Profile ID</th><th>Use Case</th></tr>
+  <tr><td><strong>DISA STIG</strong></td><td><code>xccdf_org.ssgproject.content_profile_stig</code></td><td>DoD systems, federal contractors, anyone who needs DISA compliance</td></tr>
+  <tr><td><strong>DISA STIG + GUI</strong></td><td><code>xccdf_org.ssgproject.content_profile_stig_gui</code></td><td>STIG with graphical workstation rules included</td></tr>
+  <tr><td><strong>CIS Level 1 Server</strong></td><td><code>xccdf_org.ssgproject.content_profile_cis_server_l1</code></td><td>Baseline hardening — broad coverage, minimal operational impact</td></tr>
+  <tr><td><strong>CIS Level 2 Server</strong></td><td><code>xccdf_org.ssgproject.content_profile_cis</code></td><td>Stricter controls — may restrict some services</td></tr>
+  <tr><td><strong>PCI-DSS v4</strong></td><td><code>xccdf_org.ssgproject.content_profile_pci-dss</code></td><td>Payment card processing environments</td></tr>
+  <tr><td><strong>HIPAA</strong></td><td><code>xccdf_org.ssgproject.content_profile_hipaa</code></td><td>Healthcare data environments</td></tr>
+  <tr><td><strong>ANSSI BP-028 (Enhanced)</strong></td><td><code>xccdf_org.ssgproject.content_profile_anssi_bp28_enhanced</code></td><td>French national cybersecurity agency baseline</td></tr>
+  <tr><td><strong>Australian Essential Eight</strong></td><td><code>xccdf_org.ssgproject.content_profile_e8</code></td><td>Australian Signals Directorate Essential Eight</td></tr>
+</table>
+
+<div class="warn">
+  <strong>Profile IDs change between RHEL versions.</strong> A profile ID from RHEL 7 or 8 may not match the RHEL 9 equivalent. Always run <code>oscap info</code> on the target system to get the correct IDs.
+</div>
+
+<h2>3. Running Your First Scan</h2>
+
+<h3>Scan against DISA STIG and generate an HTML report</h3>
+<pre>sudo oscap xccdf eval \
+  --profile xccdf_org.ssgproject.content_profile_stig \
+  --results /tmp/stig-results.xml \
+  --report /tmp/stig-report.html \
+  /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml</pre>
+
+<p>This produces:</p>
+<ul>
+  <li><code>/tmp/stig-report.html</code> — human-readable report you can open in a browser</li>
+  <li><code>/tmp/stig-results.xml</code> — machine-readable results (XCCDF format) for automation and Satellite</li>
+</ul>
+
+<div class="safe">
+  <strong>Scanning is read-only.</strong> Running <code>oscap xccdf eval</code> without <code>--remediate</code> only checks the system. It does not change anything. Safe to run on production during business hours.
+</div>
+
+<h3>Scan against CIS Level 1 Server</h3>
+<pre>sudo oscap xccdf eval \
+  --profile xccdf_org.ssgproject.content_profile_cis_server_l1 \
+  --report /tmp/cis-report.html \
+  /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml</pre>
+
+<h2>4. Reading the Report</h2>
+
+<p>The HTML report groups findings by rule. Each rule shows:</p>
+<table>
+  <tr><th>Field</th><th>What It Tells You</th></tr>
+  <tr><td><strong>Result</strong></td><td><span style="color:var(--green);font-weight:700;">pass</span>, <span style="color:var(--red);font-weight:700;">fail</span>, <span style="color:var(--muted);font-weight:700;">notapplicable</span>, or <span style="color:var(--amber);font-weight:700;">notchecked</span></td></tr>
+  <tr><td><strong>Severity</strong></td><td>high / medium / low — maps to DISA CAT I / II / III</td></tr>
+  <tr><td><strong>Description</strong></td><td>What the rule checks and why it matters</td></tr>
+  <tr><td><strong>Remediation</strong></td><td>Exact fix — often a command or config change</td></tr>
+</table>
+
+<p><strong>Don't panic at the fail count.</strong> A first-time STIG scan on an unhardened system will show 50–100+ failures. That's normal. Many are configuration defaults that are trivial to fix. Focus on high-severity failures first.</p>
+
+<h2>5. Remediation</h2>
+
+<p>Three approaches, from manual to fully automated:</p>
+
+<div class="card">
+  <h3>Option A: Manual remediation</h3>
+  <p>Read each failure in the HTML report. Apply the suggested fix. Re-scan. This is the safest approach for the first pass — you understand every change.</p>
+</div>
+
+<div class="card">
+  <h3>Option B: Automated scan + remediate</h3>
+  <p>Add <code>--remediate</code> to the eval command. OpenSCAP will fix what it can automatically:</p>
+  <pre>sudo oscap xccdf eval \
+  --profile xccdf_org.ssgproject.content_profile_stig \
+  --remediate \
+  --results /tmp/stig-remediated.xml \
+  --report /tmp/stig-remediated.html \
+  /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml</pre>
+  <div class="warn">
+    <strong>This modifies your system.</strong> Run it on a test system first. Some remediations change SSH config, PAM settings, or firewall rules — test before applying to production.
+  </div>
+</div>
+
+<div class="card">
+  <h3>Option C: Generate Ansible playbook</h3>
+  <p>Export the remediations as an Ansible playbook, review it, then run it across your fleet:</p>
+  <pre>oscap xccdf generate fix \
+  --fix-type ansible \
+  --profile xccdf_org.ssgproject.content_profile_stig \
+  --output stig-remediation.yml \
+  /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml</pre>
+  <p>This generates a playbook you can review, edit, and run with <code>ansible-playbook</code>. The playbook includes all remediations for the selected profile — remove any you don't want before running.</p>
+</div>
+
+<h2>6. Tailoring — Customizing a Profile</h2>
+
+<p>No organization runs a profile exactly as shipped. You'll want to disable rules that don't apply (GUI rules on headless servers, for example) or adjust thresholds. That's what a <strong>tailoring file</strong> is for.</p>
+
+<h3>Create a tailoring file</h3>
+<ol>
+  <li>Open SCAP Workbench (<code>scap-workbench</code>) on a desktop system</li>
+  <li>Load <code>/usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml</code></li>
+  <li>Select a base profile (e.g., DISA STIG)</li>
+  <li>Click "Customize" — uncheck rules you don't need, adjust values</li>
+  <li>Save as a tailoring file (XML)</li>
+</ol>
+
+<h3>Use a tailoring file with oscap</h3>
+<pre>sudo oscap xccdf eval \
+  --profile xccdf_org.ssgproject.content_profile_stig_customized \
+  --tailoring-file /path/to/ssg-rhel9-ds-tailoring.xml \
+  --report /tmp/stig-tailored-report.html \
+  /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml</pre>
+
+<div class="safe">
+  <strong>Tailoring files are your compliance documentation.</strong> They record which rules you've deliberately excluded and why. Auditors ask for this. Keep them in version control.
+</div>
+
+<h2>7. Applying STIG During Installation</h2>
+
+<p>You can bake compliance into the OS from day one — either through the RHEL installer GUI or a kickstart file.</p>
+
+<h3>GUI installer</h3>
+<p>During RHEL 9 installation, the "Security Policy" spoke lets you select a profile (STIG, CIS, etc.). The installer applies the profile's settings as part of the install process.</p>
+
+<h3>Kickstart</h3>
+<pre>%addon com_redhat_oscap
+  content-type = scap-security-guide
+  profile = xccdf_org.ssgproject.content_profile_stig
+%end</pre>
+
+<div class="warn">
+  <strong>Addon name changed in RHEL 9.</strong> The kickstart addon is <code>com_redhat_oscap</code> on RHEL 9. On RHEL 7 and 8 it was <code>org_fedora_oscap</code>. If you're migrating existing kickstarts, update the addon name.
+</div>
+
+<p>Pre-built kickstarts ship with the package — ready to use as a starting point:</p>
+<pre>/usr/share/scap-security-guide/kickstart/ssg-rhel9-stig-ks.cfg
+/usr/share/scap-security-guide/kickstart/ssg-rhel9-cis_server_l1-ks.cfg</pre>
+
+<div class="warn">
+  <strong>Test your kickstart.</strong> Some STIG rules conflict with common kickstart configurations (partitioning, password policies). Build and test the kickstart on a non-production system first.
+</div>
+
+<h2>8. Satellite Integration</h2>
+
+<p>Red Hat Satellite turns OpenSCAP from a per-box tool into a fleet compliance dashboard.</p>
+
+<h3>Setup</h3>
+<ol>
+  <li>Upload SCAP content to Satellite: Hosts → Compliance → SCAP Contents → Upload New → select <code>ssg-rhel9-ds.xml</code></li>
+  <li>If you have a tailoring file, upload it here as well — Satellite associates it with the policy at scan time</li>
+  <li>Create a compliance policy: Hosts → Compliance → Policies → New → select profile (and tailoring file if applicable), assign host groups, set schedule</li>
+  <li>Satellite pushes the scan via remote execution — no manual SSH needed</li>
+</ol>
+
+<h3>What you get</h3>
+<ul>
+  <li><strong>Dashboard:</strong> Fleet-wide compliance posture at a glance — pass/fail percentages per policy</li>
+  <li><strong>Per-host reports:</strong> Drill into any host's scan results, see which rules failed, compare over time</li>
+  <li><strong>ARF reports:</strong> Asset Reporting Format (ARF) files stored in Satellite for audit evidence</li>
+  <li><strong>Scheduled scans:</strong> Daily, weekly, or monthly — compliance is continuous, not a point-in-time exercise</li>
+  <li><strong>Remediation via Ansible:</strong> Export remediation playbooks from Satellite and run them via Remote Execution</li>
+  <li><strong>Ansible roles from Red Hat:</strong> The <code>redhat.rhel_system_roles.rhc</code> collection includes <code>compliance</code> system roles that apply and evaluate OpenSCAP profiles without needing to generate fix scripts manually — these roles wrap the scanning and remediation workflow for fleet-scale deployment</li>
+</ul>
+
+<h2>9. Things That Catch People</h2>
+
+<ul>
+  <li><strong>GUI rules on headless servers:</strong> STIG includes rules for graphical desktops (screen lock, banner, GNOME settings). These will show as "fail" on servers without a GUI. Use a tailoring file to disable them — or use the <code>stig</code> profile (not <code>stig_gui</code>).</li>
+  <li><strong>Crypto policies:</strong> RHEL 9 uses system-wide crypto policies (<code>update-crypto-policies --set FIPS</code>). Some STIG rules overlap with what crypto policies already enforce. Don't fight both — let crypto policies handle the crypto, and let STIG handle the rest.</li>
+  <li><strong>FIPS must be enabled at install time.</strong> You cannot reliably convert a running system to FIPS — it requires regenerating all cryptographic key material. The STIG profile expects FIPS, so plan for <code>fips=1</code> in the kernel boot parameter during installation. If you enable FIPS, many crypto-related STIG rules become "not applicable" because FIPS already enforces them.</li>
+  <li><strong>FIPS:STIG crypto subpolicy:</strong> The RHEL 9 STIG requires the <code>FIPS:STIG</code> crypto policy — that's the base <code>FIPS</code> policy plus the <code>STIG</code> subpolicy module. Run <code>update-crypto-policies --set FIPS:STIG</code> after enabling FIPS mode. The subpolicy module lives at <code>/usr/share/crypto-policies/policies/modules/STIG.pmod</code> and further restricts the algorithm set beyond what FIPS alone permits.</li>
+  <li><strong>SSH crypto policy changed in RHEL 9.</strong> The <code>CRYPTO_POLICY=</code> directive in <code>/etc/sysconfig/sshd</code> (used in RHEL 8) is silently ignored in RHEL 9. SSH crypto is now managed via <code>/etc/ssh/sshd_config.d/</code> drop-in files. Teams migrating from RHEL 7/8 need to update their SSH hardening approach.</li>
+  <li><strong>First scan score anxiety:</strong> An unhardened RHEL 9 server will score ~60–70% against STIG on first scan. After applying the <code>--remediate</code> pass and fixing the manual items, you'll be at 95%+. The remaining 5% is typically environment-specific decisions that need tailoring.</li>
+  <li><strong>STIG availability:</strong> The RHEL 9 DISA STIG is fully published and mature (V2R7 as of current release). There is no waiting — it's been through multiple quarterly revision cycles since October 2023. This is a significant advantage of RHEL 9 over waiting for a newer major release where the STIG would lag GA by 12–18 months.</li>
+  <li><strong>Profile updates:</strong> When you update <code>scap-security-guide</code> via <code>dnf update</code>, profiles may gain new rules. A system that was 100% compliant may drop after an update. This is normal — review the changelog and update your tailoring file.</li>
+</ul>
+
+<h2>10. CIS Controls v8 and CIS Benchmarks</h2>
+
+<p>CIS Controls v8 defines 18 control families — a strategic security framework adopted across industries. CIS Benchmarks for RHEL (Level 1 / Level 2) are the system-level implementation of those controls. Scanning with these profiles gives you measurable evidence of progress against the controls that have OS-level configuration equivalents.</p>
+
+<table>
+  <tr><th>CIS Controls v8 Family</th><th>Covered by CIS Benchmark L1/L2?</th></tr>
+  <tr><td>3 — Data Protection</td><td style="color:var(--blue);font-weight:700;">Yes</td></tr>
+  <tr><td>4 — Secure Configuration of Enterprise Assets</td><td style="color:var(--blue);font-weight:700;">Yes — primary focus of the Benchmark</td></tr>
+  <tr><td>5 — Account Management</td><td style="color:var(--blue);font-weight:700;">Yes</td></tr>
+  <tr><td>6 — Access Control Management</td><td style="color:var(--blue);font-weight:700;">Yes</td></tr>
+  <tr><td>8 — Audit Log Management</td><td style="color:var(--blue);font-weight:700;">Yes</td></tr>
+  <tr><td>10 — Malware Defenses</td><td style="color:var(--blue);">Partial — filesystem controls, not AV</td></tr>
+  <tr><td>1, 2, 7, 9, 11–18</td><td style="color:var(--muted);">Organizational/process controls — no OS-level equivalent</td></tr>
+</table>
+
+<p>Running a CIS Level 1 scan across your fleet gives you a concrete compliance number against the controls that can be measured at the OS layer. The organizational controls (incident response, service provider management, security awareness training, etc.) are addressed through policy and process — not through a SCAP scan.</p>
+
+<h2>11. STIG vs CIS — Which One?</h2>
+
+<p>Both are valid security baselines. The choice depends on your regulatory environment:</p>
+
+<table>
+  <tr><th></th><th>DISA STIG</th><th>CIS Benchmarks</th></tr>
+  <tr><td><strong>Authority</strong></td><td>Defense Information Systems Agency (DoD)</td><td>Center for Internet Security (non-profit)</td></tr>
+  <tr><td><strong>Primary audience</strong></td><td>Federal/DoD contractors, FedRAMP</td><td>Private sector, financial services, healthcare</td></tr>
+  <tr><td><strong>Strictness</strong></td><td>More prescriptive — specific values required</td><td>Tiered (L1 = broad, L2 = strict) — more flexibility</td></tr>
+  <tr><td><strong>Audit expectation</strong></td><td>Checklist — every rule must pass or have a documented exception</td><td>Framework — demonstrates due diligence</td></tr>
+  <tr><td><strong>Typical fit</strong></td><td>Good if your auditors or regulators reference NIST 800-53</td><td>Good default for most organizations — CIS L1 covers the 80% case</td></tr>
+</table>
+
+<div class="safe">
+  <strong>You can run both.</strong> Scan against CIS L1 for your baseline, and scan against STIG to see how much further you'd need to go. The overlap is significant — most CIS L1 rules are also in STIG.
+</div>
+
+<h2>12. Pre-Flight Checklist</h2>
+
+<ul class="checklist">
+  <li>Install <code>openscap-scanner</code> and <code>scap-security-guide</code></li>
+  <li>Run <code>oscap info</code> to verify available profiles and content version</li>
+  <li>Choose your baseline profile (CIS L1 recommended as starting point)</li>
+  <li>Run first scan in report-only mode (no <code>--remediate</code>)</li>
+  <li>Review HTML report — focus on high-severity failures first</li>
+  <li>Create a tailoring file to exclude rules that don't apply</li>
+  <li>Test remediation on a non-production system</li>
+  <li>Apply remediation, re-scan, iterate</li>
+  <li>Upload SCAP content to Satellite for fleet management</li>
+  <li>Create compliance policies with scheduled scans</li>
+  <li>Store tailoring files in version control</li>
+  <li>Document exceptions for auditors</li>
+</ul>
+
+<div class="card" style="margin-top:2.5rem;">
+  <h2><span class="tag tag-blue">RESOURCES</span> Where to Go Deeper</h2>
+
+  <h3>Official Documentation</h3>
+  <ul>
+    <li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/index">RHEL 9 Security Hardening Guide</a> — canonical reference for all compliance scanning</li>
+    <li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/scanning-the-system-for-configuration-compliance-and-vulnerabilities_security-hardening">Scanning for Configuration Compliance</a> — OpenSCAP chapter</li>
+    <li><a href="https://www.open-scap.org/">OpenSCAP Project</a> — upstream project, documentation, and tools</li>
+  </ul>
+
+  <h3>SCAP Content</h3>
+  <ul>
+    <li><a href="https://github.com/ComplianceAsCode/content">ComplianceAsCode/content</a> — upstream source for scap-security-guide profiles</li>
+    <li><a href="https://public.cyber.mil/stigs/">DISA STIG Library</a> — official DISA STIGs and SRGs</li>
+    <li><a href="https://www.cisecurity.org/benchmark/red_hat_linux">CIS Benchmarks for Red Hat</a> — official CIS benchmark documents</li>
+  </ul>
+
+  <h3>Satellite &amp; Automation</h3>
+  <ul>
+    <li><a href="https://docs.redhat.com/en/documentation/red_hat_satellite/6.16/html/managing_security_compliance/index">Satellite: Managing Security Compliance</a> — OpenSCAP integration guide</li>
+    <li><a href="https://www.redhat.com/en/blog/automating-security-compliance-rhel-9-openscap">Blog: Automating Security Compliance with OpenSCAP</a> — practical walkthrough</li>
+  </ul>
+</div>
+
+<p class="note">Red Hat RHEL Migration Guides</p>
+
+</div>
+<script>
+(function(){
+  var toc=document.createElement('div');toc.className='toc';
+  toc.innerHTML='<h2>Contents</h2>';
+  var ol=document.createElement('ol');
+  document.querySelectorAll('.container > h2').forEach(function(h2){
+    var id=h2.textContent.replace(/^\d+\.\s*/,'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'');
+    h2.id=id;var li=document.createElement('li');
+    var a=document.createElement('a');a.href='#'+id;a.textContent=h2.textContent.replace(/^\d+\.\s*/,'');
+    li.appendChild(a);ol.appendChild(li);
+  });
+  toc.appendChild(ol);
+  var card=document.querySelector('.card');if(card)card.after(toc);
+})();
+</script>
+</body>
+</html>

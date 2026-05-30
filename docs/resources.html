@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RHEL Migration Resources — Curated Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;700;900&family=Red+Hat+Text:wght@300;400;700&family=Red+Hat+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#FFFFFF; --surface:#F5F5F5; --border:#D2D2D2; --muted:#6A6E73; --text:#151515; --red:#EE0000; --amber:#C9190B; --blue:#0066CC; --green:#3E8635; --dark:#151515; }
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);color:var(--text);font-family:'Red Hat Display',sans-serif;}
+.container{max-width:860px;margin:0 auto;padding:40px 50px;}
+h1{font-size:2.2rem;font-weight:900;margin-bottom:0.3rem;color:var(--dark);}
+.subtitle{font-size:1rem;font-weight:300;color:var(--muted);font-family:'Red Hat Text',sans-serif;margin-bottom:2.5rem;}
+.red{color:var(--red);}
+h2{font-size:1.2rem;font-weight:700;color:var(--dark);margin:2.5rem 0 0.8rem;border-bottom:1px solid var(--border);padding-bottom:0.4rem;}
+h3{font-size:1rem;font-weight:700;color:var(--blue);margin:1.2rem 0 0.4rem;}
+ul{list-style:none;padding:0 0 0 1.2rem;}
+ul li{font-family:'Red Hat Text',sans-serif;font-size:0.95rem;font-weight:400;line-height:1.7;padding:0.25rem 0 0.25rem 0;position:relative;}
+ul li::before{content:"▸";position:absolute;left:-1.2rem;color:var(--red);font-weight:700;}
+p{font-family:'Red Hat Text',sans-serif;font-size:0.95rem;line-height:1.7;margin-bottom:0.8rem;}
+a{color:var(--blue);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin-top:1.2rem;}
+.card h2{margin-top:0;border:none;padding:0;}
+.tag{display:inline-block;font-family:'Red Hat Text',sans-serif;font-size:0.8rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:4px;margin-right:0.4rem;}
+.tag-red{background:var(--red);color:#fff;}
+.tag-blue{background:var(--blue);color:#fff;}
+.tag-green{background:var(--green);color:#fff;}
+.note{font-family:'Red Hat Text',sans-serif;font-size:0.85rem;color:var(--muted);margin-top:2rem;font-style:italic;}
+table{width:100%;border-collapse:collapse;margin:0.8rem 0;font-family:'Red Hat Text',sans-serif;font-size:0.9rem;}
+td,th{text-align:left;padding:0.4rem 0.6rem;border-bottom:1px solid var(--border);}
+th{color:var(--muted);font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.03em;}
+.toc{margin:1.5rem 0 0;padding:1.2rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;}
+.toc h2{margin:0 0 0.6rem;border:none;padding:0;font-size:1rem;}
+.toc ol{list-style:decimal;padding:0 0 0 1.4rem;columns:2;column-gap:2rem;}
+.toc ol li{font-family:'Red Hat Text',sans-serif;font-size:0.88rem;line-height:1.9;padding:0;}
+.toc a{text-decoration:none;color:var(--text);}
+.toc a:hover{color:var(--blue);}
+@media print { .toc{page-break-after:always;} }
+@media print {
+  @page { size: letter; margin: 30px 0 40px 0;
+    @bottom-center { content: "Red Hat RHEL Migration Guides"; font-family: 'Red Hat Text', sans-serif; font-size: 0.735rem; color: #6A6E73; }
+  }
+  @page :first { margin-top: 0; }
+  .card { break-inside: avoid; page-break-inside: avoid; }
+  h2 { break-after: avoid; page-break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Migration <span class="red">Resources</span></h1>
+<p class="subtitle">Curated Links by Topic · RHEL 7 → 9 Migration</p>
+
+<div class="card">
+  <h2><span class="tag tag-blue">ABOUT</span> How to Use This Page</h2>
+  <p>This is a companion reference for the RHEL migration walkthroughs. Each section groups the most useful links by topic, with a one-line annotation explaining what you'll find there. These are the links we reference in the walkthroughs — collected here so you have one page to bookmark.</p>
+</div>
+
+<h2>LEAPP In-Place Upgrade</h2>
+<ul>
+  <li><a href="https://access.redhat.com/labsinfo/rhelupgradehelper">RHEL Upgrade Helper</a> — interactive tool that generates your specific upgrade path and prerequisites</li>
+  <li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/upgrading_from_rhel_7_to_rhel_8/">Upgrading from RHEL 7 to RHEL 8</a> — canonical reference for the first hop</li>
+  <li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html-single/upgrading_from_rhel_8_to_rhel_9/">Upgrading from RHEL 8 to RHEL 9</a> — canonical reference for the second hop</li>
+  <li><a href="https://access.redhat.com/articles/4263361">Supported In-Place Upgrade Paths</a> — complete matrix of every source/target combination</li>
+  <li><a href="https://www.redhat.com/en/resources/leapp-explained-detail">LEAPP Explained</a> — official overview of how LEAPP works and its limitations</li>
+  <li><a href="https://www.redhat.com/en/blog/upgrading-rhel-7-rhel-8-leapp-and-boom">LEAPP and BOOM</a> — LVM snapshot rollback using the BOOM boot manager</li>
+  <li><a href="https://www.redhat.com/en/blog/leapp-upgrade-using-red-hat-satellite-6">LEAPP via Satellite 6</a> — managing fleet upgrades through Satellite UI</li>
+  <li><a href="https://www.redhat.com/en/blog/running-leapp-pre-upgrade-analysis-take-unknowns-out-your-next-rhel-upgrade">Pre-Upgrade Analysis</a> — best practices for the <code>leapp preupgrade</code> phase</li>
+  <li><a href="https://www.redhat.com/en/blog/take-fail-fast-approach-developing-rhel-upgrade-automation">Fail-Fast Upgrade Automation</a> — iterative upgrade development approach for large fleets</li>
+  <li><a href="https://access.redhat.com/articles/7005471">FAQ: RHEL 7 End of Maintenance</a> — ELS timeline, what you lose, what remains</li>
+</ul>
+
+<h2>OpenSCAP &amp; Security Compliance</h2>
+<ul>
+  <li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/index">RHEL 9 Security Hardening Guide</a> — the definitive reference for all compliance scanning on RHEL 9</li>
+  <li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/scanning-the-system-for-configuration-compliance-and-vulnerabilities_security-hardening">Scanning for Compliance</a> — OpenSCAP chapter with command examples</li>
+  <li><a href="https://www.open-scap.org/">OpenSCAP Project</a> — upstream project, documentation, tool downloads</li>
+  <li><a href="https://github.com/ComplianceAsCode/content">ComplianceAsCode/content</a> — source code for scap-security-guide profiles (STIG, CIS, PCI-DSS, etc.)</li>
+  <li><a href="https://public.cyber.mil/stigs/">DISA STIG Library</a> — official DISA STIGs and Security Requirements Guides</li>
+  <li><a href="https://www.cisecurity.org/benchmark/red_hat_linux">CIS Benchmarks for Red Hat</a> — official CIS benchmark PDFs (free registration)</li>
+  <li><a href="https://www.cisecurity.org/controls/v8">CIS Controls v8</a> — the 18 control families (strategic framework). Benchmarks implement the OS-level subset; controls 1, 2, 7, 9, 11–18 are organizational/process</li>
+  <li><a href="https://docs.redhat.com/en/documentation/red_hat_satellite/6.16/html/managing_security_compliance/index">Satellite: Managing Security Compliance</a> — fleet-wide OpenSCAP via Satellite</li>
+</ul>
+
+<h2>Red Hat Insights</h2>
+<ul>
+  <li><a href="https://console.redhat.com/insights">Insights Dashboard</a> — the main Insights console (requires Red Hat login)</li>
+  <li><a href="https://docs.redhat.com/en/documentation/red_hat_insights/">Insights Documentation</a> — full documentation set</li>
+  <li><a href="https://www.redhat.com/en/technologies/management/insights/data-application-security">Insights Data &amp; Application Security</a> — what data is collected, how it's stored and encrypted</li>
+  <li><a href="https://console.redhat.com/insights/inventory">Insights Inventory</a> — your registered hosts and system profiles</li>
+  <li><a href="https://www.redhat.com/en/technologies/management/insights/data-application-security">Insights Data &amp; Application Security</a> — what data is collected, how it's stored, encryption and privacy details</li>
+</ul>
+
+<h2>Data Privacy &amp; Compliance</h2>
+<ul>
+  <li><a href="https://www.redhat.com/en/about/baa">Red Hat Business Associate Agreement (BAA)</a> — available for HIPAA-covered entities; contact your account team to establish before connecting PHI-adjacent systems</li>
+  <li><code>obfuscate=True</code> / <code>obfuscate_hostname=True</code> in <code>/etc/insights-client/insights-client.conf</code> — anonymize IPs and hostnames before upload</li>
+  <li><code>/etc/insights-client/remove.conf</code> — denylist specific commands, files, or patterns from Insights collection</li>
+</ul>
+
+<h2>Subscriptions &amp; Registration</h2>
+<ul>
+  <li><a href="https://docs.redhat.com/en/documentation/subscription_central/1-latest/html/getting_started_with_rhel_system_registration/index">Getting Started with RHEL Registration</a> — subscription-manager fundamentals</li>
+  <li><a href="https://docs.redhat.com/en/documentation/subscription_central/1-latest/html/getting_started_with_simple_content_access/index">Simple Content Access (SCA)</a> — the modern subscription model</li>
+  <li><a href="https://console.redhat.com/insights/subscriptions/inventory">Subscription Watch</a> — online dashboard for subscription usage</li>
+  <li><a href="https://access.redhat.com/management">Red Hat Customer Portal — Subscriptions</a> — manage subscriptions and entitlements</li>
+  <li><a href="https://access.redhat.com/solutions/6569131">SCA + LEAPP Incompatibility</a> — known issue and workarounds (KCS article)</li>
+</ul>
+
+<h2>Red Hat Satellite</h2>
+<ul>
+  <li><a href="https://docs.redhat.com/en/documentation/red_hat_satellite/6.16/html/managing_hosts/index">Satellite: Managing Hosts</a> — host lifecycle, registration, remote execution</li>
+  <li><a href="https://docs.redhat.com/en/documentation/red_hat_satellite/6.16/html/managing_content/index">Satellite: Managing Content</a> — repos, content views, lifecycle environments</li>
+  <li><a href="https://docs.redhat.com/en/documentation/red_hat_satellite/6.16/html/managing_hosts/upgrading_hosts_to_next_major_release_managing-hosts">Satellite: Upgrading Hosts to Next RHEL Release</a> — LEAPP integration chapter</li>
+</ul>
+
+<h2>RHEL Lifecycle &amp; Planning</h2>
+<ul>
+  <li><a href="https://access.redhat.com/support/policy/updates/errata">RHEL Life Cycle Policy</a> — support phases, dates, what's covered in each phase</li>
+  <li><a href="https://access.redhat.com/articles/red-hat-enterprise-linux-release-dates">RHEL Release Dates</a> — every RHEL release with GA dates</li>
+  <li><a href="https://access.redhat.com/product-life-cycles">Product Life Cycles</a> — lifecycle data for all Red Hat products</li>
+  <li><a href="https://www.redhat.com/en/blog/plan-maintenance-your-red-hat-enterprise-linux-systems-using-newly-published-upgrade-schema">Planning Maintenance with Upgrade Schema</a> — using the upgrade path JSON schema for automation</li>
+</ul>
+
+<h2>Automation</h2>
+<ul>
+  <li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/upgrading_from_rhel_8_to_rhel_9/assembly_performing-the-upgrade-using-the-leapp-utility_upgrading-from-rhel-8-to-rhel-9"><code>redhat.rhel_system_roles.leapp</code></a> — Ansible system role for LEAPP analysis, remediation, and upgrade; available in <code>rhel-system-roles</code> RPM (RHEL 8+/9 AppStream)</li>
+  <li><a href="https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/">Ansible Automation Platform Documentation</a> — AAP reference</li>
+  <li><a href="https://access.redhat.com/articles/5777571">Automating Pre-Upgrade Report Workflows</a> — scripting LEAPP analysis at scale</li>
+</ul>
+
+<p class="note">Red Hat RHEL Migration Guides</p>
+
+</div>
+<script>
+(function(){
+  var toc=document.createElement('div');toc.className='toc';
+  toc.innerHTML='<h2>Contents</h2>';
+  var ol=document.createElement('ol');
+  document.querySelectorAll('.container > h2').forEach(function(h2){
+    var id=h2.textContent.replace(/^\d+\.\s*/,'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'');
+    h2.id=id;var li=document.createElement('li');
+    var a=document.createElement('a');a.href='#'+id;a.textContent=h2.textContent.replace(/^\d+\.\s*/,'');
+    li.appendChild(a);ol.appendChild(li);
+  });
+  toc.appendChild(ol);
+  var card=document.querySelector('.card');if(card)card.after(toc);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RHSM Subscription Audit Walkthrough</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;700;900&family=Red+Hat+Text:wght@300;400;700&family=Red+Hat+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#FFFFFF; --surface:#F5F5F5; --border:#D2D2D2; --muted:#6A6E73; --text:#151515; --red:#EE0000; --amber:#C9190B; --blue:#0066CC; --green:#3E8635; --dark:#151515; }
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);color:var(--text);font-family:'Red Hat Display',sans-serif;}
+.container{max-width:860px;margin:0 auto;padding:40px 50px;}
+h1{font-size:2.2rem;font-weight:900;margin-bottom:0.3rem;color:var(--dark);}
+.subtitle{font-size:1rem;font-weight:300;color:var(--muted);font-family:'Red Hat Text',sans-serif;margin-bottom:2.5rem;}
+.red{color:var(--red);}
+h2{font-size:1.2rem;font-weight:700;color:var(--dark);margin:2.5rem 0 0.8rem;border-bottom:1px solid var(--border);padding-bottom:0.4rem;}
+h3{font-size:1rem;font-weight:700;color:var(--blue);margin:1.2rem 0 0.4rem;}
+ul,ol{padding:0 0 0 1.2rem;}
+ul{list-style:none;}
+ol{list-style:decimal;font-family:'Red Hat Text',sans-serif;font-size:0.95rem;}
+ol li{line-height:1.7;padding:0.25rem 0;}
+ul li{font-family:'Red Hat Text',sans-serif;font-size:0.95rem;font-weight:400;line-height:1.7;padding:0.25rem 0 0.25rem 0;position:relative;}
+ul li::before{content:"▸";position:absolute;left:-1.2rem;color:var(--red);font-weight:700;}
+p{font-family:'Red Hat Text',sans-serif;font-size:0.95rem;line-height:1.7;margin-bottom:0.8rem;}
+a{color:var(--blue);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin-top:1.2rem;}
+.card h2{margin-top:0;border:none;padding:0;}
+.tag{display:inline-block;font-family:'Red Hat Text',sans-serif;font-size:0.8rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:4px;margin-right:0.4rem;}
+.tag-red{background:var(--red);color:#fff;}
+.tag-amber{background:#F0AB00;color:#000;}
+.tag-blue{background:var(--blue);color:#fff;}
+.tag-green{background:var(--green);color:#fff;}
+pre{background:#1C1C1C;border:1px solid var(--border);border-radius:6px;padding:1rem 1.2rem;font-family:'Red Hat Mono',monospace;font-size:0.85rem;color:#3FB950;overflow-x:auto;margin:0.8rem 0;line-height:1.6;}
+code{font-family:'Red Hat Mono',monospace;font-size:0.85rem;background:#F0F0F0;padding:0.15rem 0.4rem;border-radius:3px;color:#C9190B;}
+.warn{background:#FDF7E7;border-left:4px solid #F0AB00;border-radius:0 6px 6px 0;padding:1rem 1.2rem;margin:1.2rem 0;font-family:'Red Hat Text',sans-serif;font-size:0.95rem;color:#795600;}
+.warn strong{color:var(--dark);}
+.warn a{color:#795600;}
+.safe{background:#F0FAF0;border-left:4px solid var(--green);border-radius:0 6px 6px 0;padding:1rem 1.2rem;margin:1.2rem 0;font-family:'Red Hat Text',sans-serif;font-size:0.95rem;color:#1E4F18;}
+.safe strong{color:var(--dark);}
+table{width:100%;border-collapse:collapse;margin:0.8rem 0;font-family:'Red Hat Text',sans-serif;font-size:0.9rem;}
+td,th{text-align:left;padding:0.4rem 0.6rem;border-bottom:1px solid var(--border);}
+th{color:var(--muted);font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.03em;}
+.note{font-family:'Red Hat Text',sans-serif;font-size:0.85rem;color:var(--muted);margin-top:2rem;font-style:italic;}
+.checklist{list-style:none;padding:0;}
+.checklist li{font-family:'Red Hat Text',sans-serif;font-size:0.95rem;line-height:1.7;padding:0.2rem 0 0.2rem 1.8rem;position:relative;}
+.checklist li::before{content:"☐";position:absolute;left:0;color:var(--blue);font-size:1.1rem;}
+.toc{margin:1.5rem 0 0;padding:1.2rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;}
+.toc h2{margin:0 0 0.6rem;border:none;padding:0;font-size:1rem;}
+.toc ol{list-style:decimal;padding:0 0 0 1.4rem;columns:2;column-gap:2rem;}
+.toc ol li{font-family:'Red Hat Text',sans-serif;font-size:0.88rem;line-height:1.9;padding:0;}
+.toc a{text-decoration:none;color:var(--text);}
+.toc a:hover{color:var(--blue);}
+@media print { .toc{page-break-after:always;} }
+@media print {
+  @page { size: letter; margin: 30px 0 40px 0;
+    @bottom-center { content: "Red Hat RHEL Migration Guides"; font-family: 'Red Hat Text', sans-serif; font-size: 0.735rem; color: #6A6E73; }
+  }
+  @page :first { margin-top: 0; }
+  .card, .warn, .safe { break-inside: avoid; page-break-inside: avoid; }
+  table { break-inside: avoid; page-break-inside: avoid; }
+  h2 { break-after: avoid; page-break-after: avoid; }
+  pre { break-inside: avoid; page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Subscription <span class="red">Audit</span></h1>
+<p class="subtitle">RHSM Health Check · Entitlement Verification · Migration Readiness</p>
+
+<div class="card">
+  <h2><span class="tag tag-blue">OVERVIEW</span> What This Is</h2>
+  <p>Before upgrading RHEL systems, you need to know that subscriptions are clean, repos are correct, and no hosts are in a broken state. This walkthrough covers auditing your subscription posture with <code>subscription-manager</code>, identifying common issues, and preparing for the subscription changes that happen during a LEAPP upgrade.</p>
+  <p>It also includes a ready-to-run audit script you can use to survey your fleet.</p>
+</div>
+
+<h2>1. The Basics</h2>
+
+<p><code>subscription-manager</code> is the RHEL tool for managing Red Hat subscriptions. It handles:</p>
+<ul>
+  <li>Registering systems to Red Hat (CDN) or Satellite</li>
+  <li>Attaching subscriptions (entitlements) to hosts</li>
+  <li>Enabling/disabling package repositories</li>
+  <li>Setting system purpose (role, usage, SLA)</li>
+</ul>
+
+<h3>Key commands at a glance</h3>
+<table>
+  <tr><th>Command</th><th>What It Shows</th></tr>
+  <tr><td><code>subscription-manager status</code></td><td>Overall subscription status — is this host entitled?</td></tr>
+  <tr><td><code>subscription-manager identity</code></td><td>Org ID, system UUID, registered hostname, Satellite or CDN</td></tr>
+  <tr><td><code>subscription-manager list --consumed</code></td><td>Active subscriptions attached to this host</td></tr>
+  <tr><td><code>subscription-manager repos --list-enabled</code></td><td>Which repos this host can pull packages from</td></tr>
+  <tr><td><code>subscription-manager release</code></td><td>Whether the host is pinned to a specific RHEL minor version</td></tr>
+  <tr><td><code>subscription-manager facts</code></td><td>System facts reported to Red Hat / Satellite</td></tr>
+</table>
+
+<h2>2. What to Check Before Migration</h2>
+
+<div class="card">
+  <h3>Subscription status</h3>
+  <pre>sudo subscription-manager status</pre>
+  <p>You want to see <code>Overall Status: Current</code>. If it shows <code>Invalid</code> or <code>Insufficient</code>, the host either has an expired subscription or is consuming more than what's attached. Fix this before attempting LEAPP — the upgrade needs to download packages from Red Hat repos.</p>
+</div>
+
+<div class="card">
+  <h3>Release lock</h3>
+  <pre>sudo subscription-manager release
+# If it shows a version (e.g., "Release: 7.6"), unset it:
+sudo subscription-manager release --unset</pre>
+  <p>LEAPP requires access to the latest content. A release lock pins you to an older minor version's repos, which will cause the upgrade to fail or use stale packages.</p>
+</div>
+
+<div class="card">
+  <h3>Enabled repositories</h3>
+  <pre>sudo subscription-manager repos --list-enabled</pre>
+  <p>Verify the right repos are enabled for your RHEL version. For RHEL 7 pre-upgrade, you need:</p>
+  <ul>
+    <li><code>rhel-7-server-rpms</code> — base</li>
+    <li><code>rhel-7-server-extras-rpms</code> — where LEAPP lives</li>
+    <li><code>rhel-7-server-optional-rpms</code> — if your apps use it</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>System purpose</h3>
+  <pre>sudo syspurpose show</pre>
+  <p>System purpose (role, usage, service level) affects auto-attach behavior and Insights categorization. Set it correctly before migration so the host picks up the right subscriptions post-upgrade.</p>
+  <pre># Set purpose before migration
+sudo syspurpose set role "Red Hat Enterprise Linux Server"
+sudo syspurpose set usage "Production"
+sudo syspurpose set service_level_agreement "Premium"</pre>
+</div>
+
+<h2>3. Simple Content Access (SCA)</h2>
+
+<p>SCA is the <strong>only</strong> subscription model since July 2024 — Red Hat retired the traditional entitlement-based model. All organizations are now on SCA. Instead of attaching individual subscriptions to individual hosts, SCA gives all hosts in an organization access to all entitled content. No more "not enough entitlements" errors.</p>
+
+<table>
+  <tr><th></th><th>Traditional (Entitlement)</th><th>SCA</th></tr>
+  <tr><td><strong>Model</strong></td><td>1:1 — each host needs a subscription attached</td><td>Org-wide — all hosts access all content</td></tr>
+  <tr><td><strong>Status check</strong></td><td><code>subscription-manager status</code> shows Current/Invalid</td><td>Always shows "Content Access Mode is set to SCA"</td></tr>
+  <tr><td><strong>Repo access</strong></td><td>Only repos from attached subscription</td><td>All repos in the org's entitlement pool</td></tr>
+  <tr><td><strong>Migration impact</strong></td><td>Host needs correct subscription for target RHEL version</td><td>Just works — host accesses RHEL 8/9 repos automatically</td></tr>
+</table>
+
+<div class="warn">
+  <strong>SCA + LEAPP caveat:</strong> LEAPP's preupgrade check expects traditional subscription status. Under SCA, it sees "Disabled" and triggers the inhibitor: <em>"The system is not registered or subscribed."</em> Workaround: use <code>--no-rhsm</code> and specify target repos manually:
+  <pre>sudo leapp preupgrade --no-rhsm \
+  --enablerepo rhel-8-for-x86_64-baseos-rpms \
+  --enablerepo rhel-8-for-x86_64-appstream-rpms</pre>
+  When using <code>--no-rhsm</code> with Satellite, the repos must be accessible from Satellite's Pulp content endpoint. See <a href="https://access.redhat.com/solutions/6569131">KCS 6569131</a> and <a href="https://access.redhat.com/solutions/5709401">KCS 5709401</a>.
+</div>
+
+<h2>4. What Happens to Subscriptions During LEAPP</h2>
+
+<p>Understanding the subscription lifecycle during an upgrade prevents surprises:</p>
+
+<ol>
+  <li><strong>Pre-upgrade:</strong> Host is registered and consuming a RHEL 7 subscription (or SCA).</li>
+  <li><strong>During upgrade:</strong> LEAPP re-registers the host against the target RHEL version's repos. If using Satellite, the activation key determines which content view and repos the host gets.</li>
+  <li><strong>Post-upgrade:</strong> Host should automatically consume the correct RHEL 8 (or 9) subscription. Verify with <code>subscription-manager status</code> after each hop.</li>
+  <li><strong>Between hops:</strong> After the 7→8 upgrade, verify subscription status <em>before</em> starting the 8→9 upgrade. Don't assume.</li>
+</ol>
+
+<div class="safe">
+  <strong>Satellite makes this easier.</strong> With proper activation keys for each target RHEL version, the subscription transition is automated. The activation key sets the content view, repos, and system purpose in one step.
+</div>
+
+<h2>5. Fleet Audit Script</h2>
+
+<p>Run this on a jump box that can SSH to your RHEL hosts. It collects subscription health data across your fleet:</p>
+
+<pre>#!/bin/bash
+# RHSM Fleet Audit — run from jump box
+# Usage: ./rhsm-audit.sh host1 host2 host3 ...
+#    or: ./rhsm-audit.sh $(cat hostlist.txt)
+
+printf "%-30s %-10s %-12s %-20s %-10s\n" \
+  "HOSTNAME" "RHEL" "SUB STATUS" "RELEASE LOCK" "REPOS"
+printf "%s\n" "$(printf '=%.0s' {1..90})"
+
+for host in "$@"; do
+  rhel=$(ssh -o ConnectTimeout=5 "$host" \
+    "cat /etc/redhat-release 2>/dev/null" 2>/dev/null | \
+    grep -oP '\d+\.\d+' || echo "??")
+
+  status=$(ssh -o ConnectTimeout=5 "$host" \
+    "sudo subscription-manager status 2>/dev/null" 2>/dev/null | \
+    grep "Overall Status:" | awk -F: '{print $2}' | \
+    xargs || echo "??")
+
+  release=$(ssh -o ConnectTimeout=5 "$host" \
+    "sudo subscription-manager release 2>/dev/null" 2>/dev/null | \
+    grep "Release:" | awk -F: '{print $2}' | \
+    xargs || echo "not set")
+
+  repos=$(ssh -o ConnectTimeout=5 "$host" \
+    "sudo subscription-manager repos --list-enabled 2>/dev/null" \
+    2>/dev/null | grep "Repo ID:" | wc -l || echo "??")
+
+  printf "%-30s %-10s %-12s %-20s %-10s\n" \
+    "$host" "$rhel" "$status" "$release" "${repos} repos"
+done</pre>
+
+<div class="warn">
+  <strong>Satellite alternative:</strong> If you'd rather not SSH to every host, Satellite's API can pull the same data. Use <code>hammer host list</code> or the Satellite API (<code>/api/v2/hosts</code>) to query subscription status, content view, and lifecycle environment for all registered hosts.
+</div>
+
+<h2>6. Common Issues</h2>
+
+<table>
+  <tr><th>Issue</th><th>Symptom</th><th>Fix</th></tr>
+  <tr><td><strong>Expired subscription</strong></td><td><code>Overall Status: Invalid</code></td><td>Renew subscription. Under SCA, <code>attach --auto</code> is a no-op — content access is org-wide. If you see Invalid under SCA, the issue is the org's subscription expiry, not the host's attachment.</td></tr>
+  <tr><td><strong>Release lock</strong></td><td>LEAPP fails to find target repos</td><td><code>subscription-manager release --unset</code></td></tr>
+  <tr><td><strong>Wrong org</strong></td><td>Host registered to wrong Satellite org</td><td>Re-register: <code>subscription-manager unregister && subscription-manager register --org=CORRECT_ORG --activationkey=KEY</code></td></tr>
+  <tr><td><strong>Duplicate registration</strong></td><td>Same host appears twice in Satellite</td><td>Delete the stale entry in Satellite UI, re-register with <code>--force</code></td></tr>
+  <tr><td><strong>Clock skew</strong></td><td>Certificate errors, "not yet valid"</td><td>Fix NTP: <code>chronyc sources</code>, verify time is synced</td></tr>
+  <tr><td><strong>Missing extras repo</strong></td><td>Can't install LEAPP packages</td><td><code>subscription-manager repos --enable rhel-7-server-extras-rpms</code></td></tr>
+</table>
+
+<h2>7. Post-Migration Verification</h2>
+
+<p>After each LEAPP hop, verify:</p>
+
+<ul class="checklist">
+  <li><code>subscription-manager status</code> shows Current (or SCA mode)</li>
+  <li><code>subscription-manager repos --list-enabled</code> shows RHEL 8 (or 9) repos</li>
+  <li><code>subscription-manager release</code> is not locked</li>
+  <li><code>cat /etc/redhat-release</code> shows expected version</li>
+  <li>Host appears correctly in Satellite inventory</li>
+  <li>Insights client re-registered: <code>insights-client --register</code></li>
+</ul>
+
+<h2>8. Subscription Reconciliation</h2>
+
+<p>Under SCA, "compliance" isn't about attaching subscriptions to hosts — it's about ensuring your total registered host count doesn't exceed your purchased subscription count. This is a business conversation, not a technical one.</p>
+
+<ul>
+  <li><strong>Subscription Watch</strong> (<a href="https://console.redhat.com/insights/subscriptions/inventory">console.redhat.com/insights/subscriptions</a>) shows your purchased vs. consumed counts. Use this as your audit evidence.</li>
+  <li><strong>Stale registrations inflate counts.</strong> Hosts that were decommissioned but never unregistered still consume capacity. Clean these up before migration — <code>subscription-manager unregister</code> on decommissioned hosts, or delete them in Satellite.</li>
+  <li><strong>Post-migration reconciliation:</strong> After the LEAPP hops, your RHEL 7 host is now a RHEL 9 host. It doesn't consume an <em>additional</em> subscription — it's the same registration. But verify the old RHEL 7 system profile was replaced, not duplicated, in Satellite and Insights inventory.</li>
+</ul>
+
+<div class="card" style="margin-top:2.5rem;">
+  <h2><span class="tag tag-blue">RESOURCES</span> Where to Go Deeper</h2>
+
+  <h3>Official Documentation</h3>
+  <ul>
+    <li><a href="https://docs.redhat.com/en/documentation/subscription_central/1-latest/html/getting_started_with_rhel_system_registration/index">Getting Started with RHEL System Registration</a></li>
+    <li><a href="https://docs.redhat.com/en/documentation/subscription_central/1-latest/html/getting_started_with_simple_content_access/index">Getting Started with Simple Content Access</a></li>
+    <li><a href="https://docs.redhat.com/en/documentation/red_hat_satellite/6.16/html/managing_content/index">Satellite: Managing Content</a></li>
+  </ul>
+
+  <h3>Tools</h3>
+  <ul>
+    <li><a href="https://console.redhat.com/insights/subscriptions/inventory">Subscription Watch</a> — online dashboard for subscription usage across your fleet</li>
+    <li><a href="https://access.redhat.com/management">Red Hat Customer Portal — Subscriptions</a> — manage subscriptions, view entitlements</li>
+  </ul>
+</div>
+
+<p class="note">Red Hat RHEL Migration Guides</p>
+
+</div>
+<script>
+(function(){
+  var toc=document.createElement('div');toc.className='toc';
+  toc.innerHTML='<h2>Contents</h2>';
+  var ol=document.createElement('ol');
+  document.querySelectorAll('.container > h2').forEach(function(h2){
+    var id=h2.textContent.replace(/^\d+\.\s*/,'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'');
+    h2.id=id;var li=document.createElement('li');
+    var a=document.createElement('a');a.href='#'+id;a.textContent=h2.textContent.replace(/^\d+\.\s*/,'');
+    li.appendChild(a);ol.appendChild(li);
+  });
+  toc.appendChild(ol);
+  var card=document.querySelector('.card');if(card)card.after(toc);
+})();
+</script>
+</body>
+</html>

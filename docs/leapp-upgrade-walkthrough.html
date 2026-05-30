@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEAPP Upgrade Walkthrough — RHEL 7 → 9</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;700;900&family=Red+Hat+Text:wght@300;400;700&family=Red+Hat+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#FFFFFF; --surface:#F5F5F5; --border:#D2D2D2; --muted:#6A6E73; --text:#151515; --red:#EE0000; --amber:#C9190B; --blue:#0066CC; --green:#3E8635; --dark:#151515; }
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);color:var(--text);font-family:'Red Hat Display',sans-serif;}
+.container{max-width:860px;margin:0 auto;padding:40px 50px;}
+h1{font-size:2.2rem;font-weight:900;margin-bottom:0.3rem;color:var(--dark);}
+.subtitle{font-size:1rem;font-weight:300;color:var(--muted);font-family:'Red Hat Text',sans-serif;margin-bottom:2.5rem;}
+.red{color:var(--red);}
+h2{font-size:1.2rem;font-weight:700;color:var(--dark);margin:2.5rem 0 0.8rem;border-bottom:1px solid var(--border);padding-bottom:0.4rem;}
+h3{font-size:1rem;font-weight:700;color:var(--blue);margin:1.2rem 0 0.4rem;}
+ul,ol{padding:0 0 0 1.2rem;}
+ul{list-style:none;}
+ol{list-style:decimal;font-family:'Red Hat Text',sans-serif;font-size:0.95rem;}
+ol li{line-height:1.7;padding:0.25rem 0;}
+ul li{font-family:'Red Hat Text',sans-serif;font-size:0.95rem;font-weight:400;line-height:1.7;padding:0.25rem 0 0.25rem 0;position:relative;}
+ul li::before{content:"▸";position:absolute;left:-1.2rem;color:var(--red);font-weight:700;}
+p{font-family:'Red Hat Text',sans-serif;font-size:0.95rem;line-height:1.7;margin-bottom:0.8rem;}
+a{color:var(--blue);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin-top:1.2rem;}
+.card h2{margin-top:0;border:none;padding:0;}
+.tag{display:inline-block;font-family:'Red Hat Text',sans-serif;font-size:0.8rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:4px;margin-right:0.4rem;}
+.tag-red{background:var(--red);color:#fff;}
+.tag-amber{background:#F0AB00;color:#000;}
+.tag-blue{background:var(--blue);color:#fff;}
+.tag-green{background:var(--green);color:#fff;}
+pre{background:#1C1C1C;border:1px solid var(--border);border-radius:6px;padding:1rem 1.2rem;font-family:'Red Hat Mono',monospace;font-size:0.85rem;color:#3FB950;overflow-x:auto;margin:0.8rem 0;line-height:1.6;}
+code{font-family:'Red Hat Mono',monospace;font-size:0.85rem;background:#F0F0F0;padding:0.15rem 0.4rem;border-radius:3px;color:#C9190B;}
+.warn{background:#FDF7E7;border-left:4px solid #F0AB00;border-radius:0 6px 6px 0;padding:1rem 1.2rem;margin:1.2rem 0;font-family:'Red Hat Text',sans-serif;font-size:0.95rem;color:#795600;}
+.warn strong{color:var(--dark);}
+.warn a{color:#795600;}
+.safe{background:#F0FAF0;border-left:4px solid var(--green);border-radius:0 6px 6px 0;padding:1rem 1.2rem;margin:1.2rem 0;font-family:'Red Hat Text',sans-serif;font-size:0.95rem;color:#1E4F18;}
+.safe strong{color:var(--dark);}
+table{width:100%;border-collapse:collapse;margin:0.8rem 0;font-family:'Red Hat Text',sans-serif;font-size:0.9rem;}
+td,th{text-align:left;padding:0.4rem 0.6rem;border-bottom:1px solid var(--border);}
+th{color:var(--muted);font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.03em;}
+.note{font-family:'Red Hat Text',sans-serif;font-size:0.85rem;color:var(--muted);margin-top:2rem;font-style:italic;}
+.checklist{list-style:none;padding:0;}
+.checklist li{font-family:'Red Hat Text',sans-serif;font-size:0.95rem;line-height:1.7;padding:0.2rem 0 0.2rem 1.8rem;position:relative;}
+.checklist li::before{content:"☐";position:absolute;left:0;color:var(--blue);font-size:1.1rem;}
+.toc{margin:1.5rem 0 0;padding:1.2rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;}
+.toc h2{margin:0 0 0.6rem;border:none;padding:0;font-size:1rem;}
+.toc ol{list-style:decimal;padding:0 0 0 1.4rem;columns:2;column-gap:2rem;}
+.toc ol li{font-family:'Red Hat Text',sans-serif;font-size:0.88rem;line-height:1.9;padding:0;}
+.toc a{text-decoration:none;color:var(--text);}
+.toc a:hover{color:var(--blue);}
+@media print { .toc{page-break-after:always;} }
+@media print {
+  @page { size: letter; margin: 30px 0 40px 0;
+    @bottom-center { content: "Red Hat RHEL Migration Guides"; font-family: 'Red Hat Text', sans-serif; font-size: 0.735rem; color: #6A6E73; }
+  }
+  @page :first { margin-top: 0; }
+  .card, .warn, .safe { break-inside: avoid; page-break-inside: avoid; }
+  table { break-inside: avoid; page-break-inside: avoid; }
+  h2 { break-after: avoid; page-break-after: avoid; }
+  pre { break-inside: avoid; page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>LEAPP Upgrade <span class="red">Walkthrough</span></h1>
+<p class="subtitle">RHEL 7 → 9 · In-Place Upgrade Guide</p>
+
+<div class="card">
+  <h2><span class="tag tag-blue">OVERVIEW</span> What This Is</h2>
+  <p>This is a practical walkthrough for upgrading RHEL 7 to RHEL 9 using LEAPP. It covers prerequisites, the pre-upgrade assessment, common blockers and how to fix them, timing expectations, and rollback options. It's not a substitute for the Red Hat docs, but a distillation of what matters and what catches people.</p>
+  <p>The upgrade path is <strong>RHEL 7 → 8 → 9</strong>. There is no single hop from 7 to 9. Plan for two upgrade cycles per system.</p>
+</div>
+
+<h2>1. The Two-Hop Reality</h2>
+<p>LEAPP supports upgrading one major version at a time. To get from RHEL 7 to RHEL 9, you go through RHEL 8 as an intermediate step. Each hop is a separate <code>leapp upgrade</code> run with its own pre-assessment, reboot, and validation cycle.</p>
+
+<table>
+  <tr><th>Path</th><th>Supported?</th><th>Notes</th></tr>
+  <tr><td>RHEL 7.9 → RHEL 8.x</td><td style="color:var(--blue);font-weight:700;">Yes</td><td>Must be on RHEL 7.9 (latest minor release)</td></tr>
+  <tr><td>RHEL 8.x → RHEL 9.x</td><td style="color:var(--blue);font-weight:700;">Yes</td><td>Must be on 8.8, 8.10, or latest 8.x</td></tr>
+  <tr><td>RHEL 7 → RHEL 9 (direct)</td><td style="color:var(--muted);">No</td><td>Not supported. Two hops required.</td></tr>
+  <tr><td>RHEL 7 → RHEL 10</td><td style="color:var(--muted);">No</td><td>Not supported. Would require three hops (7→8→9→10).</td></tr>
+  <tr><td>RHEL 9 → RHEL 10</td><td style="color:var(--blue);font-weight:700;">Yes</td><td>Supported</td></tr>
+</table>
+
+<div class="safe">
+  <strong>Your decision framework:</strong> For systems that can be rebuilt easily (jump boxes, simple workloads) — fresh install RHEL 9 and migrate configs. For systems that must stay intact (application servers, database hosts with complex dependencies) — LEAPP through both hops.
+</div>
+
+<h2>2. Prerequisites</h2>
+
+<h3>Get on RHEL 7.9</h3>
+<p>LEAPP requires the latest minor release. If you're on 7.6 or 7.8, update first:</p>
+<pre>sudo yum update -y
+sudo reboot</pre>
+
+<h3>Install LEAPP</h3>
+<p>The LEAPP packages live in the <code>rhel-7-server-extras-rpms</code> repo. Enable it and install:</p>
+<pre>sudo subscription-manager repos --enable rhel-7-server-extras-rpms
+sudo yum install -y leapp leapp-upgrade-el7toel8</pre>
+
+<p>The package is <code>leapp-upgrade-el7toel8</code>, not <code>leapp-upgrade</code>. It contains the upgrade data files, actors, and dependency metadata for the 7→8 hop specifically. For the second hop (8→9), you'll install a different package: <code>leapp-upgrade-el8toel9</code>.</p>
+
+<p>If you're using Satellite, these packages are available through your existing content views — no external repo access needed. Your Satellite admin adds the Extras repo to the appropriate content view.</p>
+
+<p><strong>Cloud systems:</strong> If any hosts run on AWS or Azure with RHUI, the packages differ:</p>
+<pre># AWS
+sudo yum install rh-amazon-rhui-client leapp-rhui-aws
+
+# Azure
+sudo yum install leapp-rhui-azure</pre>
+
+<h3>Disk Space</h3>
+<table>
+  <tr><th>Filesystem</th><th>Minimum Free</th><th>Recommended</th></tr>
+  <tr><td><code>/boot</code></td><td>100 MB</td><td>250+ MB — needs room for new kernel, initramfs, kdump</td></tr>
+  <tr><td><code>/var/lib/leapp</code></td><td>~4 GB</td><td>5+ GB — pre-upgrade report and upgrade scratch space</td></tr>
+  <tr><td><code>/</code> (root, total)</td><td>~5 GB</td><td>10+ GB — the upgrade overlay (<code>/var/lib/leapp/scratch/diskimages</code>) can consume 2–21 GB depending on installed packages</td></tr>
+</table>
+
+<div class="warn">
+  <strong>Gotcha:</strong> Insufficient space on <code>/</code> is the single most common LEAPP failure. If you're tight on root space, enlarging the partition alone may not fix the "more space needed" error. LEAPP uses overlay filesystems with a fixed default size. Set <code>export LEAPP_OVL_SIZE=4096</code> before running the upgrade to increase it.
+</div>
+
+<h2>3. The Pre-Upgrade Assessment</h2>
+
+<div class="safe">
+  <strong>This step is non-destructive.</strong> <code>leapp preupgrade</code> analyzes your system and produces a report. It does not modify system configuration. It is safe to run on a production box during business hours. Note: it will consume up to ~4 GB in <code>/var/lib/leapp</code> for report data — verify disk space before running.
+</div>
+
+<pre>sudo leapp preupgrade</pre>
+
+<p>This takes 5–15 minutes depending on how many packages are installed. When it finishes, it produces:</p>
+<ul>
+  <li><code>/var/log/leapp/leapp-report.txt</code> — text report of all findings</li>
+  <li><code>/var/log/leapp/leapp-report.json</code> — machine-readable version</li>
+  <li><code>/var/log/leapp/answerfile</code> — questions that require your input before proceeding</li>
+</ul>
+
+<p>The report categorizes findings by risk:</p>
+<table>
+  <tr><th>Risk</th><th>Meaning</th></tr>
+  <tr><td><span style="color:var(--red);font-weight:700;">High (inhibitor)</span></td><td>Blocks the upgrade. Must be resolved before <code>leapp upgrade</code> will run.</td></tr>
+  <tr><td><span style="color:var(--amber);font-weight:700;">High</span></td><td>Won't block, but will likely cause problems. Fix before upgrading.</td></tr>
+  <tr><td><span style="color:var(--blue);font-weight:700;">Medium / Low / Info</span></td><td>Informational. Review, but typically safe to proceed.</td></tr>
+</table>
+
+<h2>4. Common Blockers (and How to Fix Them)</h2>
+
+<p>These are the inhibitors you'll most likely see on your RHEL 7 systems. All of them are fixable.</p>
+
+<div class="card">
+  <h3>Answer file not populated</h3>
+  <p>LEAPP asks a yes/no question about removing <code>pam_pkcs11</code> from PAM config. This module was removed in RHEL 8 (replaced by SSSD). You must confirm:</p>
+  <pre>sudo leapp answer --section remove_pam_pkcs11_module_check.confirm=True</pre>
+</div>
+
+<div class="card">
+  <h3>Removed kernel drivers loaded</h3>
+  <p>RHEL 8 dropped several legacy drivers: <code>floppy</code>, <code>pata_acpi</code>, <code>mptbase</code>, <code>mptscsih</code>, <code>mptspi</code>. If any are loaded, LEAPP blocks.</p>
+  <pre>sudo rmmod floppy pata_acpi 2>/dev/null
+# If rmmod fails with "Module is in use" — stop the dependent service first,
+# or blacklist via: echo "blacklist floppy" > /etc/modprobe.d/leapp-blacklist.conf</pre>
+  <div class="warn"><strong>VMware gotcha:</strong> If your SCSI controller is LSI Logic, the <code>mpt*</code> drivers are in use and <code>rmmod</code> will fail. Switch to VMware Paravirtual in vSphere settings, then rebuild initramfs with <code>dracut -N -f</code>.</div>
+</div>
+
+<div class="card">
+  <h3>PermitRootLogin not set</h3>
+  <p>RHEL 8 changes the SSH default for <code>PermitRootLogin</code>. If it's not explicitly set in your config, LEAPP blocks the upgrade to prevent lockout.</p>
+  <pre># Add to /etc/ssh/sshd_config:
+PermitRootLogin prohibit-password</pre>
+</div>
+
+<div class="card">
+  <h3>NFS mounts detected</h3>
+  <p>Unmount all NFS shares and comment them out of <code>/etc/fstab</code> before running LEAPP. Restore after the upgrade completes.</p>
+</div>
+
+<div class="card">
+  <h3>Kernel-assigned NIC names (eth*)</h3>
+  <p>If multiple NICs use kernel-assigned names (eth0, eth1...), LEAPP blocks because name stability can't be guaranteed after the upgrade. Migrate to predictable NIC naming first.</p>
+</div>
+
+<div class="card">
+  <h3>Not booted into latest kernel</h3>
+  <p>If a newer kernel is installed but you're running an older one — reboot first. LEAPP needs the latest kernel.</p>
+</div>
+
+<h2>5. Running the Upgrade</h2>
+
+<p>Once all inhibitors are clear and the answer file is populated:</p>
+
+<pre>sudo leapp upgrade</pre>
+
+<p>This downloads packages and prepares the upgrade environment, then tells you to reboot. When you reboot, the system enters a special upgrade environment (initramfs-based) that performs the actual RPM transaction.</p>
+
+<div class="warn">
+  <strong>Three reboots.</strong> The upgrade process involves three reboots total: (1) into the upgrade environment, (2) SELinux relabeling, (3) first real boot into the new OS. The system will appear to hang during SELinux relabeling — this is normal and can take 30 minutes to several hours depending on filesystem size.
+</div>
+
+<div class="warn">
+  <strong>SELinux post-upgrade:</strong> LEAPP sets SELinux to <strong>permissive</strong> during the upgrade. After the upgrade completes, you must manually re-enable enforcing mode:
+  <pre>sudo setenforce 1
+sudo sed -i 's/^SELINUX=permissive/SELINUX=enforcing/' /etc/selinux/config</pre>
+  Do not skip this — running in permissive on a financial services system leaves audit gaps.
+</div>
+
+<h3>How Long Does It Take?</h3>
+<table>
+  <tr><th>Phase</th><th>Duration</th></tr>
+  <tr><td>Pre-upgrade assessment</td><td>5–15 minutes</td></tr>
+  <tr><td>Inhibitor resolution</td><td>30 min to a few hours (depends on your systems)</td></tr>
+  <tr><td>Core upgrade (RHEL 7→8)</td><td>30–90 minutes</td></tr>
+  <tr><td>Core upgrade (RHEL 8→9)</td><td>15–45 minutes</td></tr>
+  <tr><td>SELinux relabeling</td><td>30 min to several hours</td></tr>
+  <tr><td>Post-upgrade validation</td><td>15–30 minutes</td></tr>
+</table>
+
+<p><strong>Plan a 2–4 hour maintenance window per hop.</strong> For a RHEL 7→8→9 migration, that's two windows.</p>
+
+<h2>6. Third-Party and EPEL Packages</h2>
+
+<p>LEAPP ignores anything not signed by Red Hat. It will not upgrade, remove, or manage third-party packages. They're left as-is.</p>
+
+<p><strong>Recommended approach:</strong></p>
+<ol>
+  <li>Before upgrade: list all non-Red Hat packages (<code>rpm -qa --qf '%{NAME} %{VENDOR}\n' | grep -v 'Red Hat'</code>)</li>
+  <li>Remove them (save the list for reinstall)</li>
+  <li>Run the upgrade</li>
+  <li>Reinstall the correct versions for the new OS</li>
+</ol>
+
+<div class="warn">
+  <strong>EPEL specific:</strong> <code>openssl11-libs</code> from EPEL conflicts with RHEL 8's <code>openssl-libs</code>. This will block the upgrade if not removed beforehand.
+</div>
+
+<h2>7. Rollback Options</h2>
+
+<p>LEAPP does not have a built-in rollback mechanism. Your rollback strategy must be in place <em>before</em> you start.</p>
+
+<table>
+  <tr><th>Method</th><th>Reliability</th><th>Notes</th></tr>
+  <tr><td><strong>VM snapshot</strong></td><td style="color:var(--blue);font-weight:700;">Best</td><td>Take before <code>leapp upgrade</code>. Revert if anything goes wrong. This is the only truly reliable rollback.</td></tr>
+  <tr><td><strong>LVM snapshot + BOOM</strong></td><td style="color:var(--blue);">Good</td><td>BOOM creates a bootable GRUB entry for an LVM snapshot. Available since RHEL 7.5 (<code>lvm2-python-boom</code> package).</td></tr>
+  <tr><td><strong>ReaR backup</strong></td><td style="color:var(--blue);">Good</td><td>Relax-and-Recover creates a bootable rescue ISO + backup. Belt-and-suspenders alongside snapshots.</td></tr>
+  <tr><td><strong>Boot old kernel</strong></td><td style="color:var(--muted);">Partial</td><td>Not a real rollback — boots old kernel with new userspace. Useful for troubleshooting only.</td></tr>
+</table>
+
+<p><strong>Red Hat's recommended approach:</strong> Run the upgrade on a clone first. Observe what breaks. Snapshot, fix, repeat. Don't attempt a "perfect first run" on production.</p>
+
+<h2>8. Things That Catch People</h2>
+
+<ul>
+  <li><strong>Disable config management before upgrading.</strong> Puppet, Salt, Chef, Ansible — all must be stopped. Puppet in particular can re-enable GRUB settings that break LEAPP during the upgrade.</li>
+  <li><strong>Use console access, not SSH.</strong> A network interruption during SSH can kill the upgrade mid-stream. Use iLO, iDRAC, vSphere console, or serial.</li>
+  <li><strong>Python scripts will break.</strong> RHEL 7 ships Python 2.7 by default; RHEL 8 ships Python 3.6. Any <code>#!/usr/bin/python</code> shebangs or Python 2-only scripts need updating post-upgrade.</li>
+  <li><strong>Network config changes between hops.</strong> RHEL 7→8 deprecates <code>network-scripts</code> (ifcfg files still work). RHEL 8→9 <em>removes</em> <code>network-scripts</code> entirely. Plan to migrate to NetworkManager keyfiles before the second hop.</li>
+  <li><strong>LUKS encryption blocks the upgrade.</strong> Full disk or partition encryption with LUKS is not supported for in-place upgrade from RHEL 7.</li>
+  <li><strong>FIPS mode:</strong> FIPS support depends on the hop. <strong>RHEL 7→8:</strong> In-place upgrades in FIPS mode are not supported — Red Hat recommends a fresh RHEL 8 install with FIPS enabled at install time. <strong>RHEL 8→9 (from 8.8+):</strong> FIPS mode is supported and stays enabled throughout the upgrade. For a financial services environment, confirm FIPS status (<code>fips-mode-setup --check</code>) on every host before planning the upgrade path — it determines whether hop 1 is LEAPP or fresh install.</li>
+  <li><strong>authconfig → authselect:</strong> If you customized authentication via <code>authconfig</code> on RHEL 7, you'll need to reconfigure with <code>authselect</code> on RHEL 8. LEAPP does not migrate custom auth configs.</li>
+  <li><strong>Clean up between hops.</strong> Before starting the 8→9 hop, remove <em>all</em> leftover RHEL 7 upgrade artifacts. The <code>leapp-upgrade-el7toel8</code> package <strong>conflicts</strong> with <code>leapp-upgrade-el8toel9</code> — both cannot be installed. Also remove leftover packages like <code>python2-leapp</code> and the <code>/root/tmp_leapp_py3</code> directory. After the 7→8 hop completes, also remove Leapp packages from the <code>exclude</code> list in <code>/etc/dnf/dnf.conf</code> (they're auto-added during upgrade).</li>
+</ul>
+
+<h2>9. A Note on Convert2RHEL</h2>
+
+<p>LEAPP and Convert2RHEL are different tools for different jobs. LEAPP upgrades RHEL to RHEL. Convert2RHEL converts <em>other distributions</em> (Oracle Linux, CentOS, Alma) to RHEL. If you've had a difficult experience with Convert2RHEL in the past, know that LEAPP has a fundamentally different risk profile:</p>
+
+<table>
+  <tr><th></th><th>Convert2RHEL</th><th>LEAPP</th></tr>
+  <tr><td>Purpose</td><td>Cross-distro conversion</td><td>Same-distro major version upgrade</td></tr>
+  <tr><td>Pre-check safety</td><td>Limited pre-assessment</td><td>Full pre-upgrade report with inhibitors — nothing runs until blockers are clear</td></tr>
+  <tr><td>Rollback</td><td>Documented cases of broken rollback states</td><td>Relies on external snapshots — less can go wrong because it doesn't try to undo itself</td></tr>
+  <tr><td>Approach</td><td>Swaps RPMs and configs in-place</td><td>Boots into a dedicated upgrade environment that performs the transaction atomically</td></tr>
+</table>
+
+<h2>10. Know What You're Upgrading</h2>
+
+<p>Before deciding whether a system gets LEAPP or a fresh install, you need to understand what it does and what depends on it. This is the reconnaissance step that prevents surprises during the upgrade.</p>
+
+<h3>Per-Host Discovery</h3>
+<pre># What's installed (non-base packages are the ones that matter)
+rpm -qa --qf '%{NAME} %{VENDOR}\n' | grep -v 'Red Hat' | sort
+
+# What's running right now
+systemctl list-units --type=service --state=running --no-pager
+
+# What's listening on the network
+ss -tlnp
+
+# What processes are using files under application directories
+lsof +D /opt 2>/dev/null | head -30</pre>
+
+<p>The combination of running services, listening ports, and non-Red Hat packages tells you what a system is doing — without relying on documentation that may not exist.</p>
+
+<h3>At Fleet Scale</h3>
+<p>For ~1000 systems, running these commands one at a time isn't practical. Two options:</p>
+<ul>
+  <li><strong>Red Hat Insights:</strong> Register hosts and use the Inventory view for a per-host system profile — installed packages, enabled repos, running kernel, and system purpose. See the companion Insights walkthrough for setup. Insights gives you a fleet-wide census with no manual effort.</li>
+  <li><strong>Ansible <code>redhat.leapp</code> collection:</strong> The <code>analysis</code> role runs <code>leapp preupgrade</code> across your fleet and collects the reports centrally. This tells you not just what the system does, but what LEAPP specifically flags for each host. Available in the RHEL 9 AppStream repo.</li>
+</ul>
+
+<h3>Categorize, Then Decide</h3>
+<p>Once you have the inventory, sort systems into three buckets:</p>
+<table>
+  <tr><th>Category</th><th>Characteristics</th><th>Upgrade Path</th></tr>
+  <tr><td><strong>Simple</strong></td><td>No custom apps, base RHEL services only, easily reproducible</td><td>Fresh install RHEL 9, migrate configs</td></tr>
+  <tr><td><strong>Standard</strong></td><td>Well-known applications (MySQL, httpd, etc.), no custom compiled software</td><td>LEAPP — resolve inhibitors, upgrade in place</td></tr>
+  <tr><td><strong>Complex</strong></td><td>Custom-compiled software, tight library dependencies, unclear ownership</td><td>LEAPP on a clone first, validate thoroughly before touching production</td></tr>
+</table>
+
+<h2>11. Pre-Flight Checklist</h2>
+
+<ul class="checklist">
+  <li>Full backup or VM snapshot taken and tested</li>
+  <li>System fully updated to RHEL 7.9</li>
+  <li>Booted into latest installed kernel</li>
+  <li>FIPS mode checked (<code>fips-mode-setup --check</code>) — if enabled on RHEL 7, plan for fresh install to RHEL 8; hop 2 (8→9 from 8.8+) supports FIPS</li>
+  <li>Config management disabled (Puppet/Salt/Chef/Ansible)</li>
+  <li>Antivirus software disabled temporarily</li>
+  <li>NFS unmounted and commented out of <code>/etc/fstab</code></li>
+  <li><code>/boot</code> has 250+ MB free</li>
+  <li><code>/</code> has 10+ GB free (LEAPP overlay can consume 2–21 GB)</li>
+  <li>All <code>eth*</code> NICs renamed to predictable names (if multiple NICs)</li>
+  <li>Third-party / EPEL packages removed (list saved for reinstall)</li>
+  <li><code>PermitRootLogin</code> explicitly set in <code>sshd_config</code></li>
+  <li>Removed kernel drivers unloaded or blacklisted</li>
+  <li>Console access available (not just SSH)</li>
+  <li><code>subscription-manager release --unset</code> run (no release version lock)</li>
+  <li><code>leapp preupgrade</code> run, report reviewed, all inhibitors resolved</li>
+  <li>Answer file populated</li>
+  <li>Maintenance window scheduled: 2–4 hours minimum</li>
+  <li>Rollback plan documented and communicated</li>
+</ul>
+
+<h2>12. Satellite Integration</h2>
+
+<p>Since you're running Satellite, LEAPP can be managed centrally rather than box-by-box. This is the recommended approach for fleet upgrades.</p>
+
+<h3>Enable the LEAPP Plugin</h3>
+<pre>satellite-installer --enable-foreman-plugin-leapp</pre>
+<p>This adds the LEAPP pre-upgrade report tab and upgrade job templates to the Satellite UI.</p>
+
+<h3>Repository Setup</h3>
+<p>Sync and enable these repos on the Satellite Server:</p>
+<ul>
+  <li>RHEL 7 BaseOS/Server (latest 7.9 content)</li>
+  <li>RHEL 7 Extras (for the <code>leapp</code> packages)</li>
+  <li>RHEL 8 BaseOS RPMs</li>
+  <li>RHEL 8 AppStream RPMs</li>
+</ul>
+<p>All four must be in the same published Content View version.</p>
+
+<h3>Activation Keys</h3>
+<p>Create an activation key for RHEL 8 with the correct repos enabled. Verify via: Satellite UI → Content → Lifecycle → Activation Keys → Repository Sets tab. On each host, unset the release lock before upgrading:</p>
+<pre>sudo subscription-manager release --unset</pre>
+
+<h3>Running from the Satellite UI</h3>
+<ol>
+  <li>Navigate to Hosts → All Hosts, select target hosts</li>
+  <li>From "Schedule Remote Job" dropdown, select "Preupgrade check with Leapp"</li>
+  <li>Review the "Leapp preupgrade report" tab for each host</li>
+  <li>Issues with remediation commands can be fixed via remote execution — select and click "Fix Selected"</li>
+  <li>Issues with remediation hints require manual host-side fixes</li>
+  <li>Click "Rerun" to re-verify, then "Run Upgrade" to proceed</li>
+</ol>
+
+<div class="warn">
+  <strong>SCA + LEAPP:</strong> There is a known incompatibility between Simple Content Access (SCA) and LEAPP. If your Satellite uses SCA-enabled subscriptions, LEAPP may fail during the upgrade. See <a href="https://access.redhat.com/solutions/6569131">KCS 6569131</a> before starting.
+</div>
+
+<h3>Proactive Support</h3>
+<p>Before any production upgrade weekend, open a proactive support case with Red Hat 3–5 days in advance. Include your LEAPP pre-upgrade report. The support team will review your specific inhibitors and advise.</p>
+
+<div class="card" style="margin-top:2.5rem;">
+  <h2><span class="tag tag-amber">CONTEXT</span> RHEL 7 ELS Timeline</h2>
+  <p>RHEL 7 reached end of Maintenance Support on <strong>June 30, 2024</strong>. It's now in Extended Life-cycle Support (ELS), which provides critical/important security fixes for RHEL 7.9 only, on x86_64 and IBM Z. ELS requires a separate subscription add-on (Standard or Premium Server).</p>
+  <p><strong>ELS ends May 31, 2029.</strong> After that date: no new fixes, no security advisories, no hardware enablement. Previously released errata remain accessible, but nothing new ships. The upgrade window is open now — it won't get easier with time.</p>
+</div>
+
+<div class="card" style="margin-top:2.5rem;">
+  <h2><span class="tag tag-blue">RESOURCES</span> Where to Go Deeper</h2>
+
+  <h3>Interactive Tools</h3>
+  <ul>
+    <li><a href="https://access.redhat.com/labsinfo/rhelupgradehelper">RHEL Upgrade Helper</a> — interactive web tool that walks you through path selection and prerequisites for your specific environment</li>
+  </ul>
+
+  <h3>Official Documentation</h3>
+  <ul>
+    <li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/upgrading_from_rhel_7_to_rhel_8/">Upgrading from RHEL 7 to RHEL 8</a> — canonical reference for hop 1</li>
+    <li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html-single/upgrading_from_rhel_8_to_rhel_9/">Upgrading from RHEL 8 to RHEL 9</a> — canonical reference for hop 2</li>
+    <li><a href="https://access.redhat.com/articles/4263361">Supported In-Place Upgrade Paths</a> — complete matrix of source/target combinations</li>
+    <li><a href="https://www.redhat.com/en/resources/leapp-explained-detail">LEAPP Explained</a> — official overview and limitations</li>
+  </ul>
+
+  <h3>Practical Guides</h3>
+  <ul>
+    <li><a href="https://www.redhat.com/en/blog/upgrading-rhel-7-rhel-8-leapp-and-boom">LEAPP and BOOM</a> — LVM snapshot rollback walkthrough</li>
+    <li><a href="https://www.redhat.com/en/blog/running-leapp-pre-upgrade-analysis-take-unknowns-out-your-next-rhel-upgrade">Running the Pre-Upgrade Analysis</a> — web console integration, best practices</li>
+    <li><a href="https://www.redhat.com/en/blog/take-fail-fast-approach-developing-rhel-upgrade-automation">Fail-Fast Upgrade Automation</a> — iterative upgrade development at scale</li>
+    <li><a href="https://www.redhat.com/en/blog/leapp-upgrade-using-red-hat-satellite-6">LEAPP Upgrade Using Satellite 6</a> — Satellite-managed LEAPP at scale</li>
+  </ul>
+
+  <h3>Automation</h3>
+  <ul>
+    <li><code>ansible-collection-redhat-leapp</code> — Ansible roles for analysis, remediation, and upgrade. Available in the RHEL 9/10 AppStream repo. Provides <code>analysis</code>, <code>remediate</code>, and <code>upgrade</code> roles for fleet-scale automation.</li>
+  </ul>
+</div>
+
+<p class="note">Red Hat RHEL Migration Guides</p>
+
+</div>
+<script>
+(function(){
+  var toc=document.createElement('div');toc.className='toc';
+  toc.innerHTML='<h2>Contents</h2>';
+  var ol=document.createElement('ol');
+  document.querySelectorAll('.container > h2').forEach(function(h2){
+    var id=h2.textContent.replace(/^\d+\.\s*/,'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'');
+    h2.id=id;var li=document.createElement('li');
+    var a=document.createElement('a');a.href='#'+id;a.textContent=h2.textContent.replace(/^\d+\.\s*/,'');
+    li.appendChild(a);ol.appendChild(li);
+  });
+  toc.appendChild(ol);
+  var card=document.querySelector('.card');if(card)card.after(toc);
+})();
+</script>
+</body>
+</html>

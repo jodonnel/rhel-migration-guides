@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red Hat Insights Walkthrough — Migration Pre-Planning</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;700;900&family=Red+Hat+Text:wght@300;400;700&family=Red+Hat+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#FFFFFF; --surface:#F5F5F5; --border:#D2D2D2; --muted:#6A6E73; --text:#151515; --red:#EE0000; --amber:#C9190B; --blue:#0066CC; --green:#3E8635; --dark:#151515; }
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);color:var(--text);font-family:'Red Hat Display',sans-serif;}
+.container{max-width:860px;margin:0 auto;padding:40px 50px;}
+h1{font-size:2.2rem;font-weight:900;margin-bottom:0.3rem;color:var(--dark);}
+.subtitle{font-size:1rem;font-weight:300;color:var(--muted);font-family:'Red Hat Text',sans-serif;margin-bottom:2.5rem;}
+.red{color:var(--red);}
+h2{font-size:1.2rem;font-weight:700;color:var(--dark);margin:2.5rem 0 0.8rem;border-bottom:1px solid var(--border);padding-bottom:0.4rem;}
+h3{font-size:1rem;font-weight:700;color:var(--blue);margin:1.2rem 0 0.4rem;}
+ul,ol{padding:0 0 0 1.2rem;}
+ul{list-style:none;}
+ol{list-style:decimal;font-family:'Red Hat Text',sans-serif;font-size:0.95rem;}
+ol li{line-height:1.7;padding:0.25rem 0;}
+ul li{font-family:'Red Hat Text',sans-serif;font-size:0.95rem;font-weight:400;line-height:1.7;padding:0.25rem 0 0.25rem 0;position:relative;}
+ul li::before{content:"▸";position:absolute;left:-1.2rem;color:var(--red);font-weight:700;}
+p{font-family:'Red Hat Text',sans-serif;font-size:0.95rem;line-height:1.7;margin-bottom:0.8rem;}
+a{color:var(--blue);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin-top:1.2rem;}
+.card h2{margin-top:0;border:none;padding:0;}
+.tag{display:inline-block;font-family:'Red Hat Text',sans-serif;font-size:0.8rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:4px;margin-right:0.4rem;}
+.tag-red{background:var(--red);color:#fff;}
+.tag-amber{background:#F0AB00;color:#000;}
+.tag-blue{background:var(--blue);color:#fff;}
+.tag-green{background:var(--green);color:#fff;}
+pre{background:#1C1C1C;border:1px solid var(--border);border-radius:6px;padding:1rem 1.2rem;font-family:'Red Hat Mono',monospace;font-size:0.85rem;color:#3FB950;overflow-x:auto;margin:0.8rem 0;line-height:1.6;}
+code{font-family:'Red Hat Mono',monospace;font-size:0.85rem;background:#F0F0F0;padding:0.15rem 0.4rem;border-radius:3px;color:#C9190B;}
+.warn{background:#FDF7E7;border-left:4px solid #F0AB00;border-radius:0 6px 6px 0;padding:1rem 1.2rem;margin:1.2rem 0;font-family:'Red Hat Text',sans-serif;font-size:0.95rem;color:#795600;}
+.warn strong{color:var(--dark);}
+.warn a{color:#795600;}
+.safe{background:#F0FAF0;border-left:4px solid var(--green);border-radius:0 6px 6px 0;padding:1rem 1.2rem;margin:1.2rem 0;font-family:'Red Hat Text',sans-serif;font-size:0.95rem;color:#1E4F18;}
+.safe strong{color:var(--dark);}
+table{width:100%;border-collapse:collapse;margin:0.8rem 0;font-family:'Red Hat Text',sans-serif;font-size:0.9rem;}
+td,th{text-align:left;padding:0.4rem 0.6rem;border-bottom:1px solid var(--border);}
+th{color:var(--muted);font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.03em;}
+.note{font-family:'Red Hat Text',sans-serif;font-size:0.85rem;color:var(--muted);margin-top:2rem;font-style:italic;}
+.checklist{list-style:none;padding:0;}
+.checklist li{font-family:'Red Hat Text',sans-serif;font-size:0.95rem;line-height:1.7;padding:0.2rem 0 0.2rem 1.8rem;position:relative;}
+.checklist li::before{content:"☐";position:absolute;left:0;color:var(--blue);font-size:1.1rem;}
+.toc{margin:1.5rem 0 0;padding:1.2rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;}
+.toc h2{margin:0 0 0.6rem;border:none;padding:0;font-size:1rem;}
+.toc ol{list-style:decimal;padding:0 0 0 1.4rem;columns:2;column-gap:2rem;}
+.toc ol li{font-family:'Red Hat Text',sans-serif;font-size:0.88rem;line-height:1.9;padding:0;}
+.toc a{text-decoration:none;color:var(--text);}
+.toc a:hover{color:var(--blue);}
+@media print { .toc{page-break-after:always;} }
+@media print {
+  @page { size: letter; margin: 30px 0 40px 0;
+    @bottom-center { content: "Red Hat RHEL Migration Guides"; font-family: 'Red Hat Text', sans-serif; font-size: 0.735rem; color: #6A6E73; }
+  }
+  @page :first { margin-top: 0; }
+  .card, .warn, .safe { break-inside: avoid; page-break-inside: avoid; }
+  table { break-inside: avoid; page-break-inside: avoid; }
+  h2 { break-after: avoid; page-break-after: avoid; }
+  pre { break-inside: avoid; page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Red Hat <span class="red">Insights</span></h1>
+<p class="subtitle">Migration Pre-Planning · Dependency Mapping · Risk Assessment</p>
+
+<div class="card">
+  <h2><span class="tag tag-blue">OVERVIEW</span> What This Is</h2>
+  <p>Red Hat Insights (recently rebranded to <strong>Red Hat Lightspeed</strong> — same service, same console URL, no action required) is a hosted analysis service included with every RHEL subscription. It collects system data from your hosts, analyzes it against Red Hat's knowledge base, and surfaces risks, CVEs, configuration drift, and upgrade readiness — before you touch anything.</p>
+  <p>This walkthrough covers using Insights to map your current environment, identify migration risks, and build confidence in your RHEL 7 → 9 upgrade plan. Think of it as the reconnaissance phase before the LEAPP walkthroughs begin.</p>
+</div>
+
+<h2>1. How It Works</h2>
+
+<p>Insights is a client-server model:</p>
+
+<table>
+  <tr><th>Component</th><th>Where</th><th>What It Does</th></tr>
+  <tr><td><strong>insights-client</strong></td><td>On each RHEL host</td><td>Collects system configuration, packages, repos, kernel, services. Uploads to Red Hat (encrypted, over HTTPS).</td></tr>
+  <tr><td><strong>console.redhat.com</strong></td><td>Red Hat cloud</td><td>Analyzes the data. Surfaces advisories, vulnerabilities, compliance gaps, and upgrade readiness.</td></tr>
+  <tr><td><strong>Satellite</strong></td><td>Your datacenter</td><td>Can proxy Insights data (Cloud Connector). Hosts registered to Satellite can use Insights without direct internet access.</td></tr>
+</table>
+
+<div class="safe">
+  <strong>No additional cost.</strong> Insights is included with every active RHEL subscription. Standard and Premium. No add-on SKU.
+</div>
+
+<h2>2. Getting Connected</h2>
+
+<h3>Register a host</h3>
+<pre># RHEL 8+: recommended method — registers with both RHSM and Insights in one step
+sudo rhc connect
+
+# Alternative (RHEL 7, or if rhc is not available):
+sudo yum install -y insights-client    # RHEL 7
+sudo dnf install -y insights-client    # RHEL 8/9
+sudo insights-client --register</pre>
+
+<p><code>rhc connect</code> is the recommended registration method on RHEL 8+ — it handles subscription-manager registration, Insights enrollment, and Remote Host Configuration in a single command. On RHEL 7, use <code>insights-client --register</code> directly.</p>
+<p>The host will appear in <a href="https://console.redhat.com/insights/inventory">console.redhat.com/insights/inventory</a> within a few minutes. The client runs daily by default (via systemd timer) to keep data fresh.</p>
+
+<h3>Via Satellite</h3>
+<p>If your hosts are registered to Satellite, enable Cloud Connector to route Insights data through Satellite. No direct internet access from hosts required.</p>
+<pre># On each host (already registered to Satellite)
+sudo insights-client --register</pre>
+
+<h3>What data is collected?</h3>
+<p>The Insights client collects system metadata — not application data, user data, or file contents. Specifically:</p>
+<ul>
+  <li>Installed RPM packages and versions</li>
+  <li>Enabled repositories</li>
+  <li>Running services and systemd units</li>
+  <li>Kernel version and loaded modules</li>
+  <li>Network configuration</li>
+  <li>Hardware profile (CPU, memory, storage)</li>
+  <li>SELinux status</li>
+  <li>Subscription and system purpose</li>
+</ul>
+
+<div class="warn">
+  <strong>Data controls:</strong> You can review exactly what gets sent by running <code>insights-client --no-upload --keep-archive</code> — this creates the archive locally without sending it. Additional controls:
+  <ul style="margin-top:0.5rem;">
+    <li><strong>IP/hostname obfuscation:</strong> Set <code>obfuscate=True</code> and <code>obfuscate_hostname=True</code> in <code>/etc/insights-client/insights-client.conf</code> — replaces real IPs and hostnames with anonymized values before upload</li>
+    <li><strong>Command/file denylist:</strong> Use <code>/etc/insights-client/remove.conf</code> to exclude specific commands, files, or patterns from collection entirely</li>
+    <li><strong>BAA availability:</strong> Red Hat offers a Business Associate Agreement (BAA) for HIPAA-covered entities. Contact your Red Hat account team to establish a BAA before connecting PHI-adjacent systems</li>
+  </ul>
+</div>
+
+<h2>3. The Migration Pre-Planning Use Case</h2>
+
+<p>Before you run a single <code>leapp preupgrade</code>, Insights tells you what you're working with:</p>
+
+<div class="card">
+  <h3>Inventory — What You Have</h3>
+  <p>Every registered host appears with its full system profile: RHEL version, installed packages, enabled repos, kernel version, hardware, and subscription status. This is your fleet census — no spreadsheet maintenance required.</p>
+  <p>Filter by RHEL 7 systems to identify your migration scope. Sort by last check-in to find stale hosts that may have been decommissioned.</p>
+</div>
+
+<div class="card">
+  <h3>Advisor — What's At Risk</h3>
+  <p>The Advisor service compares your systems against Red Hat's knowledge base of known issues, performance problems, and configuration risks. Each recommendation includes:</p>
+  <ul>
+    <li>Risk level (critical / important / moderate / low)</li>
+    <li>Affected systems count</li>
+    <li>Detailed description and resolution steps</li>
+    <li>Whether an Ansible remediation playbook is available</li>
+  </ul>
+  <p><strong>Why this matters for migration:</strong> Fix known issues <em>before</em> upgrading. Don't carry forward problems from RHEL 7 into RHEL 9.</p>
+</div>
+
+<div class="card">
+  <h3>Vulnerability — What's Exposed</h3>
+  <p>Insights cross-references your installed packages against the Red Hat CVE database. You'll see:</p>
+  <ul>
+    <li>Which CVEs affect each host</li>
+    <li>CVSS scores and severity</li>
+    <li>Whether a patch is available</li>
+    <li>Which hosts share the same exposure</li>
+  </ul>
+  <p><strong>Why this matters for migration:</strong> Know your exposure before you start changing things. Some CVEs only affect RHEL 7 (you'll shed them by upgrading). Others affect RHEL 9 too (patch before or after, but know about them).</p>
+</div>
+
+<div class="card">
+  <h3>Compliance — Where You Stand</h3>
+  <p>If you're running OpenSCAP scans (and you should be — see the companion walkthrough), Insights aggregates compliance results across your fleet. Compare your RHEL 7 compliance posture against what you'll need on RHEL 9.</p>
+</div>
+
+<h2>4. Dependency Mapping</h2>
+
+<p>When you're planning an upgrade, the question isn't just "can LEAPP run?" — it's "what depends on this system and what will break?"</p>
+
+<h3>What Insights gives you</h3>
+<ul>
+  <li><strong>Installed packages:</strong> Full RPM inventory per host. Compare against RHEL 9 package availability — which packages were removed, renamed, or replaced?</li>
+  <li><strong>Enabled repositories:</strong> See if hosts are pulling from EPEL, third-party repos, or custom internal repos that won't exist on RHEL 9.</li>
+  <li><strong>Running services:</strong> Which services are active? Do any depend on packages that don't exist in RHEL 9?</li>
+  <li><strong>Kernel modules:</strong> Loaded modules that may not exist in RHEL 9's kernel (this is what <code>leapp preupgrade</code> checks too, but Insights shows it fleet-wide).</li>
+</ul>
+
+<h3>What Insights doesn't give you</h3>
+<p>Insights maps <em>system-level</em> dependencies, not <em>application-level</em> dependencies. It won't tell you that your Java app depends on a specific library version, or that your batch processing pipeline calls a Python 2 script. That's application owner territory.</p>
+
+<div class="warn">
+  <strong>The dependency mapping gap:</strong> The most common migration failures aren't OS-level — they're application-level. Insights covers the OS. You cover the apps. Build an application inventory separately: what runs on each host, what it connects to, who owns it.
+</div>
+
+<h2>5. Pre-Upgrade Assessment</h2>
+
+<p>Insights includes a RHEL pre-upgrade assessment feature that works with LEAPP:</p>
+
+<ol>
+  <li>Register your RHEL 7 hosts with Insights</li>
+  <li>Navigate to console.redhat.com → Insights → RHEL → Upgrade Risks</li>
+  <li>Select hosts to assess</li>
+  <li>Review upgrade risks per host — these map to LEAPP inhibitors and warnings</li>
+</ol>
+
+<p>This gives you a fleet-wide view of upgrade readiness <em>before</em> running <code>leapp preupgrade</code> on any individual host. Use it to triage: which hosts are easy upgrades (few or no risks) and which will need significant prep work?</p>
+
+<h2>6. Drift Comparison</h2>
+
+<p>The Drift service lets you compare system configurations side-by-side:</p>
+<ul>
+  <li><strong>Before/after migration:</strong> Compare a host's RHEL 7 profile against its RHEL 9 profile to see exactly what changed</li>
+  <li><strong>Host-to-host:</strong> Compare a successfully migrated host against one that hasn't been migrated yet</li>
+  <li><strong>Baseline comparison:</strong> Define a "golden" configuration and compare all hosts against it</li>
+</ul>
+
+<p>This is your audit trail. When someone asks "what changed during the migration?" — Insights has the answer.</p>
+
+<h2>7. Satellite Integration</h2>
+
+<p>For environments running Satellite, Insights integrates through Cloud Connector:</p>
+
+<ul>
+  <li><strong>No direct internet from hosts:</strong> Satellite proxies Insights data — hosts only talk to Satellite</li>
+  <li><strong>Remediations via Satellite:</strong> When Insights recommends a fix, you can execute it through Satellite's Remote Execution — no manual SSH</li>
+  <li><strong>Unified view:</strong> Satellite shows Insights recommendations alongside patch status, compliance, and host management</li>
+</ul>
+
+<h3>Satellite 6.18: Disconnected Advisor (Zero Egress)</h3>
+
+<p>Starting with Satellite 6.18, the Advisor service runs entirely on-premises in disconnected mode. This is a significant change for regulated environments:</p>
+
+<div class="safe">
+  <strong>No data leaves your network.</strong> In disconnected mode, Satellite downloads the Advisor ruleset via content sync (the same mechanism used for RPM content). All analysis runs locally on the Satellite server. Host data never reaches console.redhat.com. This is the answer to "we can't send system data to the cloud."
+</div>
+
+<ul>
+  <li><strong>How it works:</strong> Satellite syncs the Advisor knowledge base as part of its regular content sync. Hosts report to Satellite, and Satellite runs the analysis locally. Results appear in the Satellite UI — same recommendations, same remediation playbooks, zero cloud egress.</li>
+  <li><strong>What you get:</strong> Advisor recommendations, vulnerability analysis, and compliance results — all computed on your Satellite server.</li>
+  <li><strong>What you don't get:</strong> Drift comparison and Subscription Watch require console.redhat.com. These are the only features that still need connectivity.</li>
+</ul>
+
+<h2>8. Subscription Watch</h2>
+
+<p>Subscription Watch (part of the Insights console) provides a dashboard view of your subscription consumption across your entire fleet. During migration planning, this is where you verify:</p>
+
+<ul>
+  <li>How many RHEL 7, 8, and 9 subscriptions you're consuming</li>
+  <li>Whether you have sufficient entitlements for the target RHEL version post-migration</li>
+  <li>Which hosts are registered but not consuming subscriptions (stale registrations)</li>
+  <li>Socket/core counts per subscription — important if migrating to systems with different hardware profiles</li>
+</ul>
+
+<p>Access it at <a href="https://console.redhat.com/insights/subscriptions/inventory">console.redhat.com/insights/subscriptions</a>. Under SCA, Subscription Watch is the primary tool for reconciling what you own vs. what you're running.</p>
+
+<h2>9. Getting Started Checklist</h2>
+
+<ul class="checklist">
+  <li>Verify active RHEL subscriptions on target hosts</li>
+  <li>Install <code>insights-client</code> on all RHEL 7 hosts in migration scope</li>
+  <li>Register hosts: <code>insights-client --register</code></li>
+  <li>Verify hosts appear in console.redhat.com inventory</li>
+  <li>Review Advisor recommendations — fix critical issues before migration</li>
+  <li>Review Vulnerability report — know your CVE exposure</li>
+  <li>Check Upgrade Risks for fleet-wide LEAPP readiness</li>
+  <li>Build application inventory (what runs where, who owns it)</li>
+  <li>Identify third-party repos and packages per host</li>
+  <li>Enable Cloud Connector on Satellite for proxied access</li>
+  <li>Baseline comparison: capture RHEL 7 state before upgrading</li>
+</ul>
+
+<div class="card" style="margin-top:2.5rem;">
+  <h2><span class="tag tag-blue">RESOURCES</span> Where to Go Deeper</h2>
+
+  <h3>Console</h3>
+  <ul>
+    <li><a href="https://console.redhat.com/insights">console.redhat.com/insights</a> — the Insights dashboard (requires Red Hat account)</li>
+  </ul>
+
+  <h3>Official Documentation</h3>
+  <ul>
+    <li><a href="https://docs.redhat.com/en/documentation/red_hat_insights/">Red Hat Insights Documentation</a> — full reference</li>
+    <li><a href="https://docs.redhat.com/en/documentation/red_hat_insights/1-latest/html/assessing_and_reporting_malware_signatures_on_rhel_systems/index">Insights Malware Detection</a> — scanning for known malware signatures</li>
+  </ul>
+
+  <h3>Data &amp; Privacy</h3>
+  <ul>
+    <li><a href="https://www.redhat.com/en/technologies/management/insights/data-application-security">Insights Data &amp; Application Security</a> — what data is collected, how it's stored, encryption details</li>
+  </ul>
+</div>
+
+<p class="note">Red Hat RHEL Migration Guides</p>
+
+</div>
+<script>
+(function(){
+  var toc=document.createElement('div');toc.className='toc';
+  toc.innerHTML='<h2>Contents</h2>';
+  var ol=document.createElement('ol');
+  document.querySelectorAll('.container > h2').forEach(function(h2){
+    var id=h2.textContent.replace(/^\d+\.\s*/,'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'');
+    h2.id=id;var li=document.createElement('li');
+    var a=document.createElement('a');a.href='#'+id;a.textContent=h2.textContent.replace(/^\d+\.\s*/,'');
+    li.appendChild(a);ol.appendChild(li);
+  });
+  toc.appendChild(ol);
+  var card=document.querySelector('.card');if(card)card.after(toc);
+})();
+</script>
+</body>
+</html>
